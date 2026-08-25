@@ -12,8 +12,8 @@ export class CustomValidators {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) return null;
       const val = control.value.toString().trim();
-      if (val.length < 5 || val.length > 20) {
-        return { userIdLength: 'User ID must be between 5 and 20 characters' };
+      if (val.length < 4 || val.length > 20) {
+        return { userIdLength: 'User ID must be between 4 and 20 characters' };
       }
       return null;
     };

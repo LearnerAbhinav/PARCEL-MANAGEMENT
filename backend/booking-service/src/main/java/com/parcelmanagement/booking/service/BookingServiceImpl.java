@@ -41,7 +41,7 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
-    public BookingResponse createBooking(BookingRequest request, String userId, String role) {
+    public BookingResponse createBooking(BookingRequest request, String userId, String role, String authorizationHeader) {
         // Generate unique 12-digit booking ID
         String bookingId = generateUniqueBookingId();
 
@@ -131,10 +131,29 @@ public class BookingServiceImpl implements BookingService {
                 booking.getBookingDate(),
                 userId,
                 role,
-                null
+                authorizationHeader
         );
 
         return mapToResponse(savedBooking);
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse updateStatus(String bookingId, String status, String officerUserId) {
+        Booking booking = bookingRepository.findByBookingId(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found with ID: " + bookingId));
+
+        BookingStatus newStatus;
+        try {
+            newStatus = BookingStatus.valueOf(status);
+        } catch (IllegalArgumentException ex) {
+            throw new BadRequestException("Unknown booking status: " + status);
+        }
+
+        booking.setStatus(newStatus);
+        Booking saved = bookingRepository.save(booking);
+        log.info("Booking status updated: bookingId={}, status={}, officer={}", bookingId, newStatus, officerUserId);
+        return mapToResponse(saved);
     }
 
     @Override

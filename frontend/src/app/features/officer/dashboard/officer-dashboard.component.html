@@ -1,55 +1,76 @@
-<app-header></app-header>
+<div class="dashboard-page animate-fade-in">
 
-<main class="page-main">
-  <div class="container dashboard-container">
-    
-    <!-- Hero Banner -->
-    <div class="card officer-banner mb-6">
-      <div class="banner-content">
-        <span class="badge badge-warning mb-2">Officer Portal</span>
-        <h1 class="page-title">Postal Operations Control Center</h1>
-        <p class="page-subtitle">Manage parcel lifecycle, schedule pickups, update dispatch statuses, and audit shipment history</p>
+  <!-- Dynamic Premium Hero Banner -->
+  <div class="hero-section hero-officer">
+    <div class="container hero-container">
+      <div class="hero-content">
+        <div class="user-avatar-premium animate-fade-in" style="animation-delay: 0.1s;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="user-info-text animate-fade-in" style="animation-delay: 0.2s;">
+          <span class="badge badge-warning mb-2">Officer Portal</span>
+          <h1 class="hero-greeting">Operations Control Center</h1>
+          <p class="hero-email">Manage parcel lifecycle, schedule pickups, and audit shipments.</p>
+        </div>
+      </div>
+      <div class="hero-graphics">
+        <div class="abstract-shape shape-alpha"></div>
+        <div class="abstract-shape shape-beta"></div>
       </div>
     </div>
+  </div>
 
-    <!-- Quick Operations Cards (Matching US-5 Officer Navigation) -->
-    <div class="operations-grid mb-8">
-      
-      <!-- Operation 1: Tracking (US-11) -->
-      <a routerLink="/officer/tracking" class="card op-card">
-        <div class="op-icon bg-primary-soft">
+  <div class="container mt-8">
+    <div class="section-header mb-6 animate-fade-in" style="animation-delay: 0.3s;">
+      <h2>Quick Operations</h2>
+      <p class="text-muted">Access officer-level management tools</p>
+    </div>
+
+    <!-- Glassmorphic Operations Grid -->
+    <div class="features-grid animate-fade-in" style="animation-delay: 0.4s;">
+      <!-- Tracking -->
+      <a routerLink="/officer/tracking" class="feature-card glass-card">
+        <div class="feature-icon-wrapper bg-indigo">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </div>
-        <div class="op-details">
-          <h3 class="op-title">Tracking Management</h3>
-          <p class="op-desc">View all shipped packages and search parcels by Customer ID and Booking ID.</p>
+        <div class="feature-body">
+          <h3>Tracking Management</h3>
+          <p>Search and verify parcels across the network using Customer or Booking ID.</p>
         </div>
-        <span class="op-arrow">&rarr;</span>
+        <div class="feature-action">
+          <span>Access</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
       </a>
 
-      <!-- Operation 2: Delivery Status (US-13) -->
-      <a routerLink="/officer/delivery-status" class="card op-card">
-        <div class="op-icon bg-info-soft">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <!-- Delivery Status -->
+      <a routerLink="/officer/delivery-status" class="feature-card glass-card">
+        <div class="feature-icon-wrapper bg-info">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: white">
             <rect x="1" y="3" width="15" height="13"></rect>
             <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
             <circle cx="5.5" cy="18.5" r="2.5"></circle>
             <circle cx="18.5" cy="18.5" r="2.5"></circle>
           </svg>
         </div>
-        <div class="op-details">
-          <h3 class="op-title">Delivery Status Update</h3>
-          <p class="op-desc">Transition parcels across Picked Up, In Transit, Delivered, and Returned stages.</p>
+        <div class="feature-body">
+          <h3>Delivery Status</h3>
+          <p>Update real-time transitions (Picked Up, In Transit, Delivered).</p>
         </div>
-        <span class="op-arrow">&rarr;</span>
+        <div class="feature-action">
+          <span>Update</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
       </a>
 
-      <!-- Operation 3: Pickup Scheduling (US-12) -->
-      <a routerLink="/officer/pickup" class="card op-card">
-        <div class="op-icon bg-success-soft">
+      <!-- Pickup Scheduling -->
+      <a routerLink="/officer/pickup" class="feature-card glass-card">
+        <div class="feature-icon-wrapper bg-emerald">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -57,46 +78,56 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
         </div>
-        <div class="op-details">
-          <h3 class="op-title">Pickup Scheduling</h3>
-          <p class="op-desc">Search bookings and allocate pickup date and time slots with customer consultation.</p>
+        <div class="feature-body">
+          <h3>Pickup Scheduling</h3>
+          <p>Allocate pickup dates and time slots with customer consultation.</p>
         </div>
-        <span class="op-arrow">&rarr;</span>
+        <div class="feature-action">
+          <span>Schedule</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
       </a>
 
-      <!-- Operation 4: Previous Booking History (US-16) -->
-      <a routerLink="/officer/history" class="card op-card">
-        <div class="op-icon bg-warning-soft">
+      <!-- Booking History -->
+      <a routerLink="/officer/history" class="feature-card glass-card">
+        <div class="feature-icon-wrapper bg-amber">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"></circle>
             <polyline points="12 6 12 12 16 14"></polyline>
           </svg>
         </div>
-        <div class="op-details">
-          <h3 class="op-title">Booking History & Audit</h3>
-          <p class="op-desc">Query previous bookings by Customer ID and Date Range with paginated logs.</p>
+        <div class="feature-body">
+          <h3>History & Audit</h3>
+          <p>Query previous bookings network-wide with paginated logs.</p>
         </div>
-        <span class="op-arrow">&rarr;</span>
+        <div class="feature-action">
+          <span>Audit</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
       </a>
     </div>
 
-    <!-- Live Recent Shipped Feed -->
-    <div class="card recent-card">
+    <!-- Active Shipments Feed -->
+    <div class="card recent-section mt-10 animate-fade-in" style="animation-delay: 0.5s;">
       <div class="card-header-flex">
         <div>
-          <h2 class="card-section-title">Recently Shipped Packages</h2>
-          <span class="text-secondary text-sm">Real-time status updates across active shipments</span>
+          <h2 class="card-section-title">Active Shipped Packages</h2>
+          <span class="text-secondary text-sm">Real-time status updates across the logistics network</span>
         </div>
-        <a routerLink="/officer/tracking" class="btn btn-secondary btn-sm">View All Shipped</a>
+        <a routerLink="/officer/tracking" class="btn btn-secondary btn-sm">View All &rarr;</a>
       </div>
 
       <div *ngIf="isLoading" class="loading-state">
         <div class="spinner"></div>
-        <span>Loading package activity...</span>
+        <span>Syncing network activity...</span>
       </div>
 
-      <div *ngIf="!isLoading && recentPackages.length === 0" class="empty-state">
-        <p>No shipped packages currently active.</p>
+      <div *ngIf="!isLoading && recentPackages.length === 0" class="empty-state glass-card">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        </svg>
+        <h3>No Active Shipments</h3>
+        <p class="text-muted">There are no shipped packages currently active in the queue.</p>
       </div>
 
       <div *ngIf="!isLoading && recentPackages.length > 0" class="table-responsive mt-4">
@@ -112,15 +143,15 @@
           </thead>
           <tbody>
             <tr *ngFor="let pkg of recentPackages">
-              <td><code>{{ pkg.bookingId }}</code></td>
+              <td><code class="tracking-code">{{ pkg.bookingId }}</code></td>
               <td>
                 <span class="badge" [ngClass]="getStatusClass(pkg.currentStatus)">{{ pkg.currentStatus }}</span>
               </td>
               <td>{{ pkg.lastUpdatedAt | date:'medium' }}</td>
-              <td>{{ pkg.updatedByUserId }}</td>
+              <td class="font-medium text-muted">{{ pkg.updatedByUserId }}</td>
               <td>
-                <a [routerLink]="['/officer/delivery-status']" [queryParams]="{bookingId: pkg.bookingId}" class="btn btn-secondary btn-xs">
-                  Update Status
+                <a [routerLink]="['/officer/delivery-status']" [queryParams]="{bookingId: pkg.bookingId}" class="btn btn-primary btn-xs">
+                  Update
                 </a>
               </td>
             </tr>
@@ -130,4 +161,4 @@
     </div>
 
   </div>
-</main>
+</div>

@@ -1,176 +1,173 @@
-<div class="dashboard-page container animate-fade-in">
+<div class="dashboard-page animate-fade-in">
 
-  <!-- Welcome Hero Banner (US-4) -->
-  <div class="hero-banner">
-    <div class="hero-content">
-      <div class="user-avatar">
-        <span>{{ getDisplayName().charAt(0).toUpperCase() }}</span>
+  <!-- Dynamic Premium Hero Banner -->
+  <div class="hero-section">
+    <div class="container hero-container">
+      <div class="hero-content">
+        <div class="user-avatar-premium animate-fade-in" style="animation-delay: 0.1s;">
+          {{ getDisplayName().charAt(0).toUpperCase() }}
+        </div>
+        <div class="user-info-text animate-fade-in" style="animation-delay: 0.2s;">
+          <span class="badge badge-primary mb-2">Customer Portal</span>
+          <h1 class="hero-greeting">Welcome back, <span id="customer-hero-name">{{ getDisplayName() }}</span></h1>
+          <p class="hero-email" id="customer-hero-email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            {{ getDisplayEmail() }}
+          </p>
+        </div>
       </div>
-      <div class="user-info-text">
-        <h1 class="hero-greeting">Welcome, <span id="customer-hero-name">{{ getDisplayName() }}</span>!</h1>
-        <p class="hero-email" id="customer-hero-email">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-            <polyline points="22,6 12,13 2,6"></polyline>
+      <div class="hero-graphics">
+        <!-- Abstract graphics for premium feel -->
+        <div class="abstract-shape shape-alpha"></div>
+        <div class="abstract-shape shape-beta"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mt-8">
+    <div class="section-header mb-6 animate-fade-in" style="animation-delay: 0.3s;">
+      <h2>Postal Services</h2>
+      <p class="text-muted">Select an operation to book, track, or review your parcels</p>
+    </div>
+
+    <!-- Glassmorphic Features Grid -->
+    <div class="features-grid animate-fade-in" style="animation-delay: 0.4s;">
+      <!-- Booking -->
+      <a routerLink="/customer/booking" class="feature-card glass-card" id="dash-card-booking">
+        <div class="feature-icon-wrapper bg-indigo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
           </svg>
-          {{ getDisplayEmail() }}
-        </p>
+        </div>
+        <div class="feature-body">
+          <h3>Booking Service</h3>
+          <p>Book a parcel with verified sender data, recipient details, and tailored delivery speeds.</p>
+        </div>
+        <div class="feature-action">
+          <span>Proceed</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </a>
+
+      <!-- Tracking -->
+      <a routerLink="/customer/tracking" class="feature-card glass-card" id="dash-card-tracking">
+        <div class="feature-icon-wrapper bg-cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </div>
+        <div class="feature-body">
+          <h3>Live Tracking</h3>
+          <p>Track your package status in real-time using your 12-digit Booking ID.</p>
+        </div>
+        <div class="feature-action">
+          <span>Track</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </a>
+
+      <!-- History -->
+      <a routerLink="/customer/history" class="feature-card glass-card" id="dash-card-history">
+        <div class="feature-icon-wrapper bg-emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 14 14"></polyline>
+          </svg>
+        </div>
+        <div class="feature-body">
+          <h3>Previous Bookings</h3>
+          <p>Review your past shipments, delivery milestones, receipts, and invoices.</p>
+        </div>
+        <div class="feature-action">
+          <span>History</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </a>
+
+      <!-- Support -->
+      <a routerLink="/customer/support" class="feature-card glass-card" id="dash-card-support">
+        <div class="feature-icon-wrapper bg-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+        </div>
+        <div class="feature-body">
+          <h3>Customer Support</h3>
+          <p>Access official helpdesk channels for parcel inquiries, claims, and guidance.</p>
+        </div>
+        <div class="feature-action">
+          <span>Helpdesk</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- Recent Shipments Table -->
+    <div class="card recent-section mt-10 animate-fade-in" style="animation-delay: 0.5s;">
+      <div class="card-header-flex">
+        <div>
+          <h2 class="card-section-title">Your Recent Bookings</h2>
+          <span class="text-secondary text-sm">Real-time status of your latest parcel orders</span>
+        </div>
+        <a routerLink="/customer/history" class="btn btn-secondary btn-sm">All Bookings &rarr;</a>
+      </div>
+
+      <div *ngIf="isLoadingBookings" class="loading-state">
+        <div class="spinner"></div>
+        <span>Syncing your latest parcels...</span>
+      </div>
+
+      <div *ngIf="!isLoadingBookings && recentBookings.length === 0" class="empty-state glass-card">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        </svg>
+        <h3>No Bookings Found</h3>
+        <p class="text-muted">You have not created any parcel bookings yet.</p>
+        <a routerLink="/customer/booking" class="btn btn-primary btn-sm mt-4">Create First Booking</a>
+      </div>
+
+      <div *ngIf="!isLoadingBookings && recentBookings.length > 0" class="table-responsive mt-4">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Booking Date</th>
+              <th>Receiver</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let b of recentBookings">
+              <td><code class="tracking-code">{{ b.bookingId }}</code></td>
+              <td>{{ b.bookingDate | date:'mediumDate' }}</td>
+              <td class="font-medium">{{ b.receiverName || '-' }}</td>
+              <td class="text-right"><strong>${{ b.amount | number:'1.2-2' }}</strong></td>
+              <td>
+                <span class="badge" [ngClass]="getStatusClass(b.status)">{{ b.status }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a [routerLink]="['/customer/tracking']" [queryParams]="{bookingId: b.bookingId}" class="btn btn-primary btn-xs">
+                    Track
+                  </a>
+                  <a [routerLink]="['/customer/invoice', b.bookingId]" class="btn btn-secondary btn-xs">
+                    Invoice
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
-    <div class="hero-badge">
-      <span class="badge badge-primary">Customer Portal</span>
-    </div>
+
   </div>
-
-  <!-- Dashboard Action Grid matching US-4 Navigation -->
-  <div class="section-header mt-8">
-    <h2>Postal Services</h2>
-    <p class="text-muted">Select an operation to book, track, or review your parcels</p>
-  </div>
-
-  <div class="features-grid">
-    <!-- 1. Booking Service (US-4§2, US-6) -->
-    <a routerLink="/customer/booking" class="feature-card" id="dash-card-booking">
-      <div class="feature-icon bg-indigo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-          <line x1="12" y1="22.08" x2="12" y2="12"/>
-        </svg>
-      </div>
-      <div class="feature-body">
-        <h3>Booking Service</h3>
-        <p>Book a parcel with verified sender data, recipient details, and tailored delivery speeds.</p>
-      </div>
-      <div class="feature-link">
-        <span>Proceed to Booking</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </div>
-    </a>
-
-    <!-- 2. Tracking (US-4§3, US-10) -->
-    <a routerLink="/customer/tracking" class="feature-card" id="dash-card-tracking">
-      <div class="feature-icon bg-cyan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
-        </svg>
-      </div>
-      <div class="feature-body">
-        <h3>Live Tracking</h3>
-        <p>Track your package status in real-time using your 12-digit Booking ID.</p>
-      </div>
-      <div class="feature-link">
-        <span>Track Parcel</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </div>
-    </a>
-
-    <!-- 3. Previous Booking / History (US-4§4, US-15) -->
-    <a routerLink="/customer/history" class="feature-card" id="dash-card-history">
-      <div class="feature-icon bg-emerald">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 14 14"></polyline>
-        </svg>
-      </div>
-      <div class="feature-body">
-        <h3>Previous Bookings</h3>
-        <p>Review your past shipments, delivery milestones, receipts, and invoices.</p>
-      </div>
-      <div class="feature-link">
-        <span>View History</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </div>
-    </a>
-
-    <!-- 4. Contact Support (US-4§5, US-14) -->
-    <a routerLink="/customer/support" class="feature-card" id="dash-card-support">
-      <div class="feature-icon bg-amber">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-        </svg>
-      </div>
-      <div class="feature-body">
-        <h3>Customer Support</h3>
-        <p>Access official helpdesk channels for parcel inquiries, claims, and guidance.</p>
-      </div>
-      <div class="feature-link">
-        <span>Contact Helpdesk</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </div>
-    </a>
-  </div>
-
-  <!-- Recent Shipments Section -->
-  <div class="card recent-section mt-8">
-    <div class="card-header-flex">
-      <div>
-        <h2 class="card-section-title">Your Recent Bookings</h2>
-        <span class="text-secondary text-sm">Real-time status of your latest parcel orders</span>
-      </div>
-      <a routerLink="/customer/history" class="btn btn-secondary btn-sm">All Bookings &rarr;</a>
-    </div>
-
-    <div *ngIf="isLoadingBookings" class="loading-state">
-      <div class="spinner"></div>
-      <span>Loading bookings...</span>
-    </div>
-
-    <div *ngIf="!isLoadingBookings && recentBookings.length === 0" class="empty-state">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-      </svg>
-      <h3>No Bookings Found</h3>
-      <p class="text-muted">You have not created any parcel bookings yet.</p>
-      <a routerLink="/customer/booking" class="btn btn-primary btn-sm mt-3">Create First Booking</a>
-    </div>
-
-    <div *ngIf="!isLoadingBookings && recentBookings.length > 0" class="table-responsive mt-4">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Booking ID</th>
-            <th>Booking Date</th>
-            <th>Receiver Name</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let b of recentBookings">
-            <td><code>{{ b.bookingId }}</code></td>
-            <td>{{ b.bookingDate | date:'mediumDate' }}</td>
-            <td>{{ b.receiverName || '-' }}</td>
-            <td class="text-right"><strong>${{ b.amount | number:'1.2-2' }}</strong></td>
-            <td>
-              <span class="badge" [ngClass]="getStatusClass(b.status)">{{ b.status }}</span>
-            </td>
-            <td>
-              <a [routerLink]="['/customer/tracking']" [queryParams]="{bookingId: b.bookingId}" class="btn btn-secondary btn-xs mr-2">
-                Track
-              </a>
-              <a [routerLink]="['/customer/invoice', b.bookingId]" class="btn btn-secondary btn-xs">
-                Invoice
-              </a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
 </div>

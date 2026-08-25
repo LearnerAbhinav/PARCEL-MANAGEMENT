@@ -39,14 +39,32 @@ public class BookingController {
                              "For Officers, sender fields are editable.")
     public ResponseEntity<ApiResponse<BookingResponse>> createBooking(
             @Valid @RequestBody BookingRequest request,
-            Authentication authentication) {
+            Authentication authentication,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
 
         String userId = authentication.getName();
         String role = extractRole(authentication);
 
-        BookingResponse response = bookingService.createBooking(request, userId, role);
+        BookingResponse response = bookingService.createBooking(request, userId, role, authorization);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Booking created successfully", response));
+    }
+
+    @PatchMapping("/{bookingId}/status")
+    @PreAuthorize("hasRole('OFFICER')")
+    @Operation(summary = "Update booking status",
+               description = "Officer/internal sync when tracking status changes.")
+    public ResponseEntity<ApiResponse<BookingResponse>> updateBookingStatus(
+            @PathVariable String bookingId,
+            @RequestBody java.util.Map<String, String> body,
+            Authentication authentication) {
+
+        String status = body != null ? body.get("status") : null;
+        if (status == null || status.isBlank()) {
+            throw new IllegalArgumentException("status is required");
+        }
+        BookingResponse response = bookingService.updateStatus(bookingId, status, authentication.getName());
+        return ResponseEntity.ok(ApiResponse.success("Booking status updated", response));
     }
 
     @GetMapping("/{bookingId}")

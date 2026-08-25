@@ -11,7 +11,9 @@ public interface BookingService {
     /**
      * Create a new booking (US-6 for Customer, US-7 for Officer).
      */
-    BookingResponse createBooking(BookingRequest request, String userId, String role);
+    BookingResponse createBooking(BookingRequest request, String userId, String role, String authorizationHeader);
+
+    BookingResponse updateStatus(String bookingId, String status, String officerUserId);
 
     /**
      * Get booking by 12-digit booking ID.

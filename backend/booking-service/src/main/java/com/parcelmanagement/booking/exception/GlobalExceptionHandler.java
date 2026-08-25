@@ -67,12 +67,25 @@ public class GlobalExceptionHandler {
             PricingConfigurationException ex, HttpServletRequest request) {
 
         ApiErrorResponse response = new ApiErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
                 "Pricing Configuration Error",
+                "Pricing configuration is currently unavailable",
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
+    }
+
+    @ExceptionHandler(ServiceIntegrationException.class)
+    public ResponseEntity<ApiErrorResponse> handleServiceIntegration(
+            ServiceIntegrationException ex, HttpServletRequest request) {
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                "Service Unavailable",
                 ex.getMessage(),
                 request.getRequestURI()
         );
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
