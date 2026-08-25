@@ -1,0 +1,174 @@
+<app-header></app-header>
+
+<main class="page-main">
+  <div class="container tracking-container animate-fade-in">
+    
+    <div class="page-header text-center">
+      <h1 class="page-title">Live Parcel Tracking</h1>
+      <p class="page-subtitle">Enter your 12-digit Booking ID to monitor milestone updates and shipment history</p>
+    </div>
+
+    <!-- Search Box (US-10) -->
+    <div class="card search-card">
+      <form (ngSubmit)="onSearch()" class="search-form">
+        <div class="search-input-group">
+          <div class="input-with-icon">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              [(ngModel)]="bookingId"
+              name="bookingId"
+              class="form-input search-input"
+              placeholder="Enter 12-digit numeric Booking ID (e.g. 553604259733)"
+              maxlength="12"
+              id="tracking-input"
+              required
+            />
+          </div>
+          <button type="submit" [disabled]="isLoading" class="btn btn-primary" id="track-search-btn">
+            <span *ngIf="!isLoading">Track Package</span>
+            <span *ngIf="isLoading" class="flex-inline">
+              <span class="spinner-sm"></span> Tracking...
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Initial Empty State -->
+    <div *ngIf="!hasSearched && !trackingData" class="card empty-state-card mt-6 text-center">
+      <div class="empty-icon-circle">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+      </div>
+      <h3>Real-Time Shipment Milestone Journey</h3>
+      <p class="text-muted max-w-md mx-auto">
+        Track every transition of your package across booking confirmation, courier pickup, transit checkpoints, and recipient delivery.
+      </p>
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="errorMessage" class="alert alert-danger mt-6">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Tracking Results Display -->
+    <div *ngIf="trackingData" class="tracking-result-wrapper mt-6">
+      
+      <!-- Top Overview Card -->
+      <div class="card result-overview-card">
+        <div class="overview-header">
+          <div>
+            <span class="text-label">SHIPMENT TRACKING NUMBER</span>
+            <h2 class="booking-number">#{{ trackingData.bookingId }}</h2>
+          </div>
+          <div class="status-pill-container">
+            <span class="text-label">CURRENT STATUS</span>
+            <div class="badge badge-lg mt-1" [ngClass]="getStatusClass(trackingData.currentStatus)">
+              {{ trackingData.currentStatus }}
+            </div>
+          </div>
+        </div>
+
+        <div class="overview-grid mt-4">
+          <div class="overview-item" *ngIf="trackingData.receiverName">
+            <span class="item-label">Receiver</span>
+            <span class="item-value">{{ trackingData.receiverName }}</span>
+          </div>
+          <div class="overview-item" *ngIf="trackingData.bookingDate">
+            <span class="item-label">Booking Date</span>
+            <span class="item-value">{{ trackingData.bookingDate | date:'mediumDate' }}</span>
+          </div>
+          <div class="overview-item">
+            <span class="item-label">Last Updated</span>
+            <span class="item-value">{{ trackingData.lastUpdatedAt | date:'medium' }}</span>
+          </div>
+          <div class="overview-item">
+            <span class="item-label">Recorded By</span>
+            <span class="item-value">{{ trackingData.updatedByUserId }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Return Banner if RETURNED -->
+      <div *ngIf="trackingData.currentStatus === 'RETURNED'" class="alert alert-warning mt-4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+        <span>This package was marked as <strong>RETURNED TO SENDER</strong>. Please review audit remarks below.</span>
+      </div>
+
+      <!-- 4-Stage Progressive Milestone Stepper -->
+      <div class="card stepper-card mt-6">
+        <h3 class="stepper-title">Milestone Progress</h3>
+        
+        <div class="stepper-container">
+          <div *ngFor="let stage of stages; let i = index" class="stepper-step"
+               [ngClass]="{
+                 'step-completed': isStageCompleted(stage.key),
+                 'step-current': isStageCurrent(stage.key),
+                 'step-pending': !isStageCompleted(stage.key) && !isStageCurrent(stage.key)
+               }">
+            
+            <div class="step-indicator">
+              <div class="step-circle">
+                <span *ngIf="isStageCompleted(stage.key)">✓</span>
+                <span *ngIf="isStageCurrent(stage.key)">●</span>
+                <span *ngIf="!isStageCompleted(stage.key) && !isStageCurrent(stage.key)">{{ i + 1 }}</span>
+              </div>
+              <div *ngIf="i < stages.length - 1" class="step-connector"></div>
+            </div>
+
+            <div class="step-content">
+              <h4 class="step-label">{{ stage.label }}</h4>
+              <p class="step-desc">{{ stage.desc }}</p>
+              <span *ngIf="getHistoryTimestamp(stage.key)" class="step-time">
+                {{ getHistoryTimestamp(stage.key) | date:'short' }}
+              </span>
+              <span *ngIf="!getHistoryTimestamp(stage.key)" class="step-status-tag">
+                Pending
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chronological Audit Event History -->
+      <div class="card history-card mt-6">
+        <h3 class="history-title">Activity Audit Trail</h3>
+        
+        <div class="timeline mt-4">
+          <div *ngFor="let entry of trackingData.history; let i = index" class="timeline-row">
+            <div class="timeline-dot" [ngClass]="getStatusClass(entry.newStatus)"></div>
+            <div class="timeline-body">
+              <div class="timeline-header">
+                <span class="badge badge-sm" [ngClass]="getStatusClass(entry.newStatus)">
+                  {{ entry.newStatus }}
+                </span>
+                <span class="timeline-date">{{ entry.eventTimestamp | date:'medium' }}</span>
+              </div>
+              <p class="timeline-remarks" *ngIf="entry.remarks">{{ entry.remarks }}</p>
+              <div class="timeline-meta">
+                <span>Actor: <strong>{{ entry.updatedByRole }}</strong> ({{ entry.updatedByUserId }})</span>
+                <span *ngIf="entry.previousStatus"> &bull; Transitioned from: {{ entry.previousStatus }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>

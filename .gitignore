@@ -1,0 +1,17 @@
+# Java / Maven
+target/
+**/target/
+
+# Node / Angular
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# Environment
+.env
+
+# Logs / runtime
+*.log
+*.pid
+.services.pid

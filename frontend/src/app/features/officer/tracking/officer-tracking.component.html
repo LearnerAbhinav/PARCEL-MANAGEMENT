@@ -1,0 +1,123 @@
+<app-header></app-header>
+
+<main class="page-main">
+  <div class="container tracking-officer-container animate-fade-in">
+    
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Operations Tracking Center</h1>
+        <p class="page-subtitle">Inspect all active shipments, query parcels by Customer ID or Booking ID, and trigger status updates</p>
+      </div>
+    </div>
+
+    <!-- Search Box (US-11: Customer ID & Booking ID) -->
+    <div class="card search-card mb-6">
+      <h3 class="search-title">Query Shipments</h3>
+      <form (ngSubmit)="onSearch()" class="search-grid mt-3">
+        <div class="form-group">
+          <label class="form-label">Booking ID (12 Digits)</label>
+          <input
+            type="text"
+            [(ngModel)]="bookingIdSearch"
+            name="bookingIdSearch"
+            class="form-input"
+            placeholder="e.g. 553604259733"
+            maxlength="12"
+            id="officer-booking-id-search"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Customer ID / Username</label>
+          <input
+            type="text"
+            [(ngModel)]="customerIdSearch"
+            name="customerIdSearch"
+            class="form-input"
+            placeholder="e.g. customer1"
+            id="officer-customer-id-search"
+          />
+        </div>
+
+        <div class="search-buttons">
+          <button type="submit" [disabled]="isLoading" class="btn btn-primary" id="officer-search-btn">
+            <span *ngIf="!isLoading">Search</span>
+            <span *ngIf="isLoading">Searching...</span>
+          </button>
+          <button type="button" (click)="onReset()" class="btn btn-secondary" id="officer-reset-btn">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="errorMessage" class="alert alert-danger mb-6">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Packages Table (All 7 required columns per Section 9) -->
+    <div class="card table-card">
+      <div class="table-card-header">
+        <div>
+          <h2 class="card-section-title">All Shipped Packages</h2>
+          <span class="text-secondary text-sm">Sorted by latest activity on top</span>
+        </div>
+        <span class="badge badge-secondary">{{ packages.length }} package(s) loaded</span>
+      </div>
+
+      <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <span>Querying shipped packages from tracking service...</span>
+      </div>
+
+      <div *ngIf="!isLoading && packages.length === 0" class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="3" width="15" height="13"></rect>
+          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+          <circle cx="5.5" cy="18.5" r="2.5"></circle>
+          <circle cx="18.5" cy="18.5" r="2.5"></circle>
+        </svg>
+        <h3>No Packages Found</h3>
+        <p class="text-muted">No shipment records matched your criteria.</p>
+      </div>
+
+      <div *ngIf="!isLoading && packages.length > 0" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer ID</th>
+              <th>Receiver Name</th>
+              <th>Booking Date</th>
+              <th>Current Status</th>
+              <th>Last Updated</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let pkg of packages">
+              <td><code>{{ pkg.bookingId }}</code></td>
+              <td><strong>{{ pkg.customerId }}</strong></td>
+              <td>{{ pkg.receiverName || '-' }}</td>
+              <td>{{ (pkg.bookingDate | date:'mediumDate') || '-' }}</td>
+              <td>
+                <span class="badge" [ngClass]="getStatusClass(pkg.currentStatus)">{{ pkg.currentStatus }}</span>
+              </td>
+              <td>{{ pkg.lastUpdatedAt | date:'medium' }}</td>
+              <td>
+                <a [routerLink]="['/officer/delivery-status']" [queryParams]="{bookingId: pkg.bookingId}" class="btn btn-secondary btn-xs mr-2">
+                  Update Status
+                </a>
+                <a [routerLink]="['/officer/pickup']" [queryParams]="{bookingId: pkg.bookingId}" class="btn btn-secondary btn-xs">
+                  Schedule Pickup
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>

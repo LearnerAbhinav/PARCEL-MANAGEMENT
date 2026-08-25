@@ -1,0 +1,156 @@
+<app-header></app-header>
+
+<main class="page-main">
+  <div class="container payment-container">
+    
+    <div class="payment-card-wrapper card">
+      <div class="payment-header">
+        <h1 class="page-title">Pay Booking Bill</h1>
+        <p class="page-subtitle" *ngIf="bookingId">Booking ID: <strong>{{ bookingId }}</strong></p>
+      </div>
+
+      <!-- Success Notification -->
+      <div *ngIf="successMessage" class="alert alert-success mt-4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>{{ successMessage }}</span>
+      </div>
+
+      <!-- Error Notification -->
+      <div *ngIf="errorMessage" class="alert alert-danger mt-4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- Step 1: Bill Amount & Payment Mode Selection -->
+      <div *ngIf="!isCardEntryStep && !successMessage" class="payment-step-1 mt-6">
+        <div class="bill-summary-box">
+          <span class="bill-label">Bill Amount (Non-editable)</span>
+          <span class="bill-amount">${{ billAmount.toFixed(2) }}</span>
+        </div>
+
+        <form [formGroup]="paymentForm" class="mt-6">
+          <div class="form-group">
+            <label class="form-label">Select Mode of Payment</label>
+            <div class="mode-options">
+              <label class="mode-card" [class.selected]="paymentForm.get('paymentMode')?.value === 'CREDIT'">
+                <input type="radio" formControlName="paymentMode" value="CREDIT" />
+                <div class="mode-info">
+                  <strong>Credit Card</strong>
+                  <span>Visa, Mastercard, Amex</span>
+                </div>
+              </label>
+
+              <label class="mode-card" [class.selected]="paymentForm.get('paymentMode')?.value === 'DEBIT'">
+                <input type="radio" formControlName="paymentMode" value="DEBIT" />
+                <div class="mode-info">
+                  <strong>Debit Card</strong>
+                  <span>Direct bank debit card</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="button-group mt-8">
+            <button type="button" (click)="onProceedToCardEntry()" class="btn btn-primary btn-lg" id="pay-now-btn">
+              Pay Now
+            </button>
+            <button type="button" (click)="onBackToHome()" class="btn btn-secondary btn-lg" id="back-to-home-btn">
+              Back to Home
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 2: Card Details Entry (US-8) -->
+      <div *ngIf="isCardEntryStep && !successMessage" class="payment-step-2 mt-6">
+        <div class="card-form-header">
+          <h2 class="card-section-title">
+            {{ paymentForm.get('paymentMode')?.value === 'CREDIT' ? 'Credit Card' : 'Debit Card' }}
+          </h2>
+          <span class="badge badge-primary">Total: ${{ billAmount.toFixed(2) }}</span>
+        </div>
+
+        <form [formGroup]="paymentForm" (ngSubmit)="onMakePayment()" class="card-entry-form mt-4">
+          <div class="form-group">
+            <label class="form-label">Card Number (16 Digits) <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              formControlName="cardNumber"
+              class="form-input"
+              placeholder="1234567890123456"
+              maxlength="16"
+              id="card-number-input"
+            />
+            <div *ngIf="paymentForm.get('cardNumber')?.touched && paymentForm.get('cardNumber')?.errors" class="form-error">
+              Valid 16-digit card number required.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Card Holder Name <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              formControlName="cardHolderName"
+              class="form-input"
+              placeholder="e.g. Johnathan Doe"
+              maxlength="100"
+              id="card-holder-input"
+            />
+            <div *ngIf="paymentForm.get('cardHolderName')?.touched && paymentForm.get('cardHolderName')?.errors" class="form-error">
+              Card holder name is required.
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label class="form-label">Expiry Date (MM/YY) <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                formControlName="expiryDate"
+                class="form-input"
+                placeholder="12/28"
+                maxlength="5"
+                id="card-expiry-input"
+              />
+              <div *ngIf="paymentForm.get('expiryDate')?.touched && paymentForm.get('expiryDate')?.errors" class="form-error">
+                Format MM/YY required.
+              </div>
+            </div>
+
+            <div class="form-group flex-1">
+              <label class="form-label">CVV (3 Digits) <span class="text-danger">*</span></label>
+              <input
+                type="password"
+                formControlName="cvv"
+                class="form-input"
+                placeholder="•••"
+                maxlength="3"
+                id="card-cvv-input"
+              />
+              <div *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cvv')?.errors" class="form-error">
+                3-digit CVV required.
+              </div>
+            </div>
+          </div>
+
+          <div class="button-group mt-6">
+            <button type="submit" [disabled]="isLoading || paymentForm.invalid" class="btn btn-success btn-lg" id="make-payment-btn">
+              <span *ngIf="!isLoading">Make Payment (${{ billAmount.toFixed(2) }})</span>
+              <span *ngIf="isLoading">Processing...</span>
+            </button>
+            <button type="button" (click)="onBackToModeSelect()" class="btn btn-secondary btn-lg">
+              Change Mode
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</main>

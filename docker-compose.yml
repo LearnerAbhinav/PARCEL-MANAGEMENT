@@ -1,0 +1,250 @@
+version: '3.8'
+
+services:
+
+  # ─── Databases ───────────────────────────────────────────────────────────────
+
+  mysql-auth:
+    image: mysql:8.0
+    container_name: pms-mysql-auth
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: auth_db
+      MYSQL_USER: ${DB_USERNAME:-pmsuser}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pmspassword}
+    ports:
+      - "3307:3306"
+    volumes:
+      - pms-auth-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql-customer:
+    image: mysql:8.0
+    container_name: pms-mysql-customer
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: customer_db
+      MYSQL_USER: ${DB_USERNAME:-pmsuser}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pmspassword}
+    ports:
+      - "3308:3306"
+    volumes:
+      - pms-customer-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql-booking:
+    image: mysql:8.0
+    container_name: pms-mysql-booking
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: booking_db
+      MYSQL_USER: ${DB_USERNAME:-pmsuser}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pmspassword}
+    ports:
+      - "3309:3306"
+    volumes:
+      - pms-booking-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql-payment:
+    image: mysql:8.0
+    container_name: pms-mysql-payment
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: payment_db
+      MYSQL_USER: ${DB_USERNAME:-pmsuser}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pmspassword}
+    ports:
+      - "3310:3306"
+    volumes:
+      - pms-payment-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql-tracking:
+    image: mysql:8.0
+    container_name: pms-mysql-tracking
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: tracking_db
+      MYSQL_USER: ${DB_USERNAME:-pmsuser}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pmspassword}
+    ports:
+      - "3311:3306"
+    volumes:
+      - pms-tracking-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Infrastructure ───────────────────────────────────────────────────────────
+
+  service-registry:
+    build:
+      context: ./backend/service-registry
+    container_name: pms-service-registry
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+    container_name: pms-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka/
+    depends_on:
+      service-registry:
+        condition: service_healthy
+
+  # ─── Business Services ────────────────────────────────────────────────────────
+
+  auth-service:
+    build:
+      context: ./backend/auth-service
+    container_name: pms-auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_USERNAME=${DB_USERNAME:-pmsuser}
+      - DB_PASSWORD=${DB_PASSWORD:-pmspassword}
+      - DB_URL=jdbc:mysql://mysql-auth:3306/auth_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION_MS=${JWT_EXPIRATION_MS:-3600000}
+      - EUREKA_URI=http://service-registry:8761/eureka/
+    depends_on:
+      mysql-auth:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+
+  customer-service:
+    build:
+      context: ./backend/customer-service
+    container_name: pms-customer-service
+    ports:
+      - "8082:8082"
+    environment:
+      - DB_USERNAME=${DB_USERNAME:-pmsuser}
+      - DB_PASSWORD=${DB_PASSWORD:-pmspassword}
+      - DB_URL=jdbc:mysql://mysql-customer:3306/customer_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - JWT_SECRET=${JWT_SECRET}
+      - SUPPORT_PHONE=${SUPPORT_PHONE}
+      - SUPPORT_EMAIL=${SUPPORT_EMAIL}
+      - SUPPORT_ADDRESS=${SUPPORT_ADDRESS}
+      - EUREKA_URI=http://service-registry:8761/eureka/
+    depends_on:
+      mysql-customer:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+
+  booking-service:
+    build:
+      context: ./backend/booking-service
+    container_name: pms-booking-service
+    ports:
+      - "8083:8083"
+    environment:
+      - DB_USERNAME=${DB_USERNAME:-pmsuser}
+      - DB_PASSWORD=${DB_PASSWORD:-pmspassword}
+      - DB_URL=jdbc:mysql://mysql-booking:3306/booking_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - JWT_SECRET=${JWT_SECRET}
+      - PRICING_SIZE_SMALL=${PRICING_SIZE_SMALL}
+      - PRICING_SIZE_MEDIUM=${PRICING_SIZE_MEDIUM}
+      - PRICING_SIZE_LARGE=${PRICING_SIZE_LARGE}
+      - PRICING_SIZE_EXTRA_LARGE=${PRICING_SIZE_EXTRA_LARGE}
+      - PRICING_WEIGHT_PER_KG=${PRICING_WEIGHT_PER_KG}
+      - PRICING_SPEED_STANDARD=${PRICING_SPEED_STANDARD}
+      - PRICING_SPEED_EXPRESS=${PRICING_SPEED_EXPRESS}
+      - PRICING_PACKAGING_STANDARD=${PRICING_PACKAGING_STANDARD}
+      - PRICING_PACKAGING_CUSTOM=${PRICING_PACKAGING_CUSTOM}
+      - PRICING_PACKAGING_ECO_FRIENDLY=${PRICING_PACKAGING_ECO_FRIENDLY}
+      - PRICING_PACKAGING_FRAGILE=${PRICING_PACKAGING_FRAGILE}
+      - PRICING_INSURANCE_PERCENTAGE=${PRICING_INSURANCE_PERCENTAGE}
+      - PRICING_TRACKING_FLAT=${PRICING_TRACKING_FLAT}
+      - EUREKA_URI=http://service-registry:8761/eureka/
+    depends_on:
+      mysql-booking:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+
+  payment-service:
+    build:
+      context: ./backend/payment-service
+    container_name: pms-payment-service
+    ports:
+      - "8084:8084"
+    environment:
+      - DB_USERNAME=${DB_USERNAME:-pmsuser}
+      - DB_PASSWORD=${DB_PASSWORD:-pmspassword}
+      - DB_URL=jdbc:mysql://mysql-payment:3306/payment_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - JWT_SECRET=${JWT_SECRET}
+      - EUREKA_URI=http://service-registry:8761/eureka/
+    depends_on:
+      mysql-payment:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+
+  tracking-service:
+    build:
+      context: ./backend/tracking-service
+    container_name: pms-tracking-service
+    ports:
+      - "8085:8085"
+    environment:
+      - DB_USERNAME=${DB_USERNAME:-pmsuser}
+      - DB_PASSWORD=${DB_PASSWORD:-pmspassword}
+      - DB_URL=jdbc:mysql://mysql-tracking:3306/tracking_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - JWT_SECRET=${JWT_SECRET}
+      - EUREKA_URI=http://service-registry:8761/eureka/
+    depends_on:
+      mysql-tracking:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: ./backend/notification-service
+    container_name: pms-notification-service
+    ports:
+      - "8086:8086"
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - EUREKA_URI=http://service-registry:8761/eureka/
+    depends_on:
+      service-registry:
+        condition: service_healthy
+
+volumes:
+  pms-auth-data:
+  pms-customer-data:
+  pms-booking-data:
+  pms-payment-data:
+  pms-tracking-data:

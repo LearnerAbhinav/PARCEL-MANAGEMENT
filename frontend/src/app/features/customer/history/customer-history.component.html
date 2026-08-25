@@ -1,0 +1,106 @@
+<app-header></app-header>
+
+<main class="page-main">
+  <div class="container history-container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Previous Bookings</h1>
+        <p class="page-subtitle">View and track all your previous parcel bookings</p>
+      </div>
+      <a routerLink="/customer/booking" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        New Booking
+      </a>
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="errorMessage" class="alert alert-danger mb-6">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- History Table (US-15 7 Columns) -->
+    <div class="card table-card">
+      <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <span>Loading booking history...</span>
+      </div>
+
+      <div *ngIf="!isLoading && historyPage?.content?.length === 0" class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        </svg>
+        <p>No previous bookings found.</p>
+        <a routerLink="/customer/booking" class="btn btn-secondary btn-sm mt-3">Book your first parcel</a>
+      </div>
+
+      <div *ngIf="!isLoading && historyPage && historyPage.content.length > 0" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Booking ID</th>
+              <th>Booking Date</th>
+              <th>Receiver Name</th>
+              <th>Delivered Address</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of historyPage.content">
+              <td><code>{{ item.customerId }}</code></td>
+              <td>
+                <a [routerLink]="['/customer/tracking']" [queryParams]="{bookingId: item.bookingId}" class="booking-link">
+                  {{ item.bookingId }}
+                </a>
+              </td>
+              <td>{{ item.bookingDate | date:'mediumDate' }}</td>
+              <td>{{ item.receiverName }}</td>
+              <td class="address-cell">{{ item.deliveredAddress }}</td>
+              <td class="amount-cell">${{ item.amount.toFixed(2) }}</td>
+              <td>
+                <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">{{ item.status }}</span>
+              </td>
+              <td>
+                <a [routerLink]="['/customer/invoice', item.bookingId]" class="btn btn-secondary btn-xs">
+                  Invoice
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination Controls (Previous & Next per US-15) -->
+        <div class="pagination-footer">
+          <span class="pagination-info">
+            Page {{ historyPage.page + 1 }} of {{ historyPage.totalPages === 0 ? 1 : historyPage.totalPages }}
+            ({{ historyPage.totalElements }} bookings total)
+          </span>
+
+          <div class="pagination-buttons">
+            <button
+              (click)="onPrevious()"
+              [disabled]="!historyPage.hasPrevious"
+              class="btn btn-secondary btn-sm"
+              id="history-prev-btn"
+            >
+              &larr; Previous
+            </button>
+            <button
+              (click)="onNext()"
+              [disabled]="!historyPage.hasNext"
+              class="btn btn-secondary btn-sm"
+              id="history-next-btn"
+            >
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

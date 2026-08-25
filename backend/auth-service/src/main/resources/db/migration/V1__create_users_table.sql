@@ -1,0 +1,14 @@
+CREATE TABLE users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(20) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT chk_user_id_length CHECK (CHAR_LENGTH(user_id) >= 3),
+    CONSTRAINT chk_role CHECK (role IN ('CUSTOMER', 'OFFICER'))
+);
+
+CREATE INDEX idx_users_user_id ON users(user_id);
+CREATE INDEX idx_users_role ON users(role);

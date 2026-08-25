@@ -1,0 +1,52 @@
+.tracking-officer-container {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+
+.search-card {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.search-title {
+  font-size: var(--font-md);
+  font-weight: 700;
+}
+
+.search-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--space-4);
+  align-items: flex-end;
+}
+
+@media (max-width: 768px) {
+  .search-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.search-buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.table-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mr-2 {
+  margin-right: var(--space-2);
+}

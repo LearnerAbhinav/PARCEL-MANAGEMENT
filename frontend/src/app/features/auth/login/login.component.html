@@ -1,0 +1,100 @@
+<div class="auth-page">
+  <div class="auth-card animate-fade-in">
+    <!-- Header -->
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="12" y1="22.08" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 class="auth-title">Parcel Management Portal</h2>
+      <p class="auth-subtitle">Sign in to your Customer or Officer account</p>
+    </div>
+
+    <!-- Alert Messages -->
+    <div class="alert alert-warning" *ngIf="sessionExpired">
+      <span>Your session has expired. Please log in again.</span>
+    </div>
+
+    <div class="alert alert-danger" *ngIf="errorMessage" id="login-error-alert">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <!-- User ID (US-1, US-2) -->
+      <div class="form-group">
+        <label class="form-label" for="userId">
+          User ID <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="userId"
+          formControlName="userId"
+          class="form-control"
+          [ngClass]="{ 'is-invalid': f['userId'].touched && f['userId'].invalid }"
+          placeholder="Enter 5-20 character User ID"
+          maxlength="20"
+          autocomplete="username"
+        />
+        <div class="invalid-feedback" *ngIf="f['userId'].touched && f['userId'].errors">
+          <span *ngIf="f['userId'].errors['required']">User ID is required</span>
+          <span *ngIf="f['userId'].errors['userIdLength']">{{ f['userId'].errors['userIdLength'] }}</span>
+        </div>
+      </div>
+
+      <!-- Password (US-1, US-2) -->
+      <div class="form-group">
+        <label class="form-label" for="password">
+          Password <span class="required">*</span>
+        </label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          class="form-control"
+          [ngClass]="{ 'is-invalid': f['password'].touched && f['password'].invalid }"
+          placeholder="Enter password"
+          maxlength="30"
+          autocomplete="current-password"
+        />
+        <div class="invalid-feedback" *ngIf="f['password'].touched && f['password'].errors">
+          <span *ngIf="f['password'].errors['required']">Password is required</span>
+          <span *ngIf="f['password'].errors['passwordComplexity']">
+            Password must have at least one uppercase letter, one lowercase letter, and one special character (max 30 chars).
+          </span>
+          <span *ngIf="f['password'].errors['passwordMax']">{{ f['password'].errors['passwordMax'] }}</span>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-group" style="margin-top: 1.75rem;">
+        <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="isLoading" id="login-submit-btn">
+          <span *ngIf="!isLoading">Log In</span>
+          <span *ngIf="isLoading">Signing in...</span>
+        </button>
+      </div>
+
+      <!-- Quick Fill Buttons for Testing -->
+      <div class="demo-login-box">
+        <span class="demo-label">Quick fill demo credentials:</span>
+        <div class="demo-buttons">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="fillDemoCustomer()" id="demo-customer-btn">
+            👤 Customer Demo
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="fillDemoOfficer()" id="demo-officer-btn">
+            🛡️ Officer Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Link to Register -->
+      <div class="auth-footer">
+        <span>New to Parcel Management?</span>
+        <a routerLink="/register" class="auth-link" id="register-link">Register as Customer</a>
+      </div>
+    </form>
+  </div>
+</div>

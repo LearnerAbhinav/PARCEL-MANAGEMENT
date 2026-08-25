@@ -1,0 +1,141 @@
+<app-header></app-header>
+
+<main class="page-main">
+  <div class="container history-officer-container">
+    
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Booking History & Audit (Officer)</h1>
+        <p class="page-subtitle">Filter customer bookings by Customer ID and custom date intervals with paginated export view</p>
+      </div>
+    </div>
+
+    <!-- Search / Filter Form (US-16: Customer ID + Date Range) -->
+    <div class="card filter-card mb-6">
+      <form [formGroup]="filterForm" (ngSubmit)="onSearch()" class="filter-grid">
+        <div class="form-group">
+          <label class="form-label">Customer ID / Username <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            formControlName="customerId"
+            class="form-input"
+            placeholder="e.g. cust1"
+            id="officer-history-customer-id"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Start Date <span class="text-danger">*</span></label>
+          <input
+            type="date"
+            formControlName="startDate"
+            class="form-input"
+            id="officer-history-start-date"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">End Date <span class="text-danger">*</span></label>
+          <input
+            type="date"
+            formControlName="endDate"
+            class="form-input"
+            id="officer-history-end-date"
+          />
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" [disabled]="isLoading || filterForm.invalid" class="btn btn-primary" id="search-officer-history-btn">
+            <span *ngIf="!isLoading">Search Bookings</span>
+            <span *ngIf="isLoading">Searching...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="errorMessage" class="alert alert-danger mb-6">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Results Table (US-16 7 Columns) -->
+    <div class="card table-card">
+      <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <span>Searching booking history...</span>
+      </div>
+
+      <div *ngIf="!isLoading && (!historyPage || historyPage.content.length === 0)" class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <p *ngIf="!hasSearched">Enter Customer ID and Date Range to query bookings.</p>
+        <p *ngIf="hasSearched">No bookings found for the selected criteria.</p>
+      </div>
+
+      <div *ngIf="!isLoading && historyPage && historyPage.content.length > 0" class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Booking ID</th>
+              <th>Booking Date</th>
+              <th>Receiver Name</th>
+              <th>Delivered Address</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of historyPage.content">
+              <td><code>{{ item.customerId }}</code></td>
+              <td><code>{{ item.bookingId }}</code></td>
+              <td>{{ item.bookingDate | date:'mediumDate' }}</td>
+              <td>{{ item.receiverName }}</td>
+              <td class="address-cell">{{ item.deliveredAddress }}</td>
+              <td class="amount-cell">${{ item.amount.toFixed(2) }}</td>
+              <td>
+                <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">{{ item.status }}</span>
+              </td>
+              <td>
+                <a [routerLink]="['/officer/invoice', item.bookingId]" class="btn btn-secondary btn-xs">
+                  Invoice
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination Controls (Previous & Next per US-16) -->
+        <div class="pagination-footer">
+          <span class="pagination-info">
+            Page {{ historyPage.page + 1 }} of {{ historyPage.totalPages === 0 ? 1 : historyPage.totalPages }}
+            ({{ historyPage.totalElements }} bookings found)
+          </span>
+
+          <div class="pagination-buttons">
+            <button
+              (click)="onPrevious()"
+              [disabled]="!historyPage.hasPrevious"
+              class="btn btn-secondary btn-sm"
+              id="officer-history-prev-btn"
+            >
+              &larr; Previous
+            </button>
+            <button
+              (click)="onNext()"
+              [disabled]="!historyPage.hasNext"
+              class="btn btn-secondary btn-sm"
+              id="officer-history-next-btn"
+            >
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>

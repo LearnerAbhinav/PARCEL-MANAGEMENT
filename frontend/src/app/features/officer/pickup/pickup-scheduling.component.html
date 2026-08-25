@@ -1,0 +1,118 @@
+<app-header></app-header>
+
+<main class="page-main">
+  <div class="container pickup-container">
+    
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Pickup Scheduling (Officer)</h1>
+        <p class="page-subtitle">Schedule and coordinate doorstep parcel pickups after customer consultation</p>
+      </div>
+    </div>
+
+    <!-- Search Box (US-12) -->
+    <div class="card search-card mb-6">
+      <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form-row">
+        <div class="form-group flex-1">
+          <label class="form-label">Search by Booking ID (12 Digits) <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            formControlName="bookingId"
+            class="form-input"
+            placeholder="e.g. 102938475612"
+            maxlength="12"
+            id="pickup-booking-search-input"
+          />
+        </div>
+        <button type="submit" [disabled]="isLoading || searchForm.invalid" class="btn btn-primary" id="pickup-search-btn">
+          <span *ngIf="!isLoading">Search Booking</span>
+          <span *ngIf="isLoading">Searching...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Alerts -->
+    <div *ngIf="successMessage" class="alert alert-success mb-6">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>{{ successMessage }}</span>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger mb-6">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Booking Details & Schedule Form (US-12) -->
+    <div *ngIf="bookingDetails" class="card schedule-card">
+      <div class="booking-summary-header">
+        <div>
+          <span class="text-secondary text-sm">Booking ID</span>
+          <h2 class="booking-id-text">{{ bookingDetails.bookingId }}</h2>
+        </div>
+        <div class="badge badge-info">
+          Sender: {{ bookingDetails.senderName }}
+        </div>
+      </div>
+
+      <div class="sender-info-box mt-4">
+        <p><strong>Pickup Address:</strong> {{ bookingDetails.senderAddress }}</p>
+        <p><strong>Sender Contact:</strong> {{ bookingDetails.senderContactDetails }}</p>
+      </div>
+
+      <hr class="card-divider mt-4 mb-6" />
+
+      <form [formGroup]="scheduleForm" (ngSubmit)="onSaveSchedule()">
+        <h3 class="form-section-title mb-4">Set Pickup Appointment</h3>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label class="form-label">Pickup Date <span class="text-danger">*</span></label>
+            <input
+              type="date"
+              formControlName="scheduledDate"
+              class="form-input"
+              id="pickup-date-input"
+            />
+            <div *ngIf="scheduleForm.get('scheduledDate')?.touched && scheduleForm.get('scheduledDate')?.errors" class="form-error">
+              Pickup date is required.
+            </div>
+          </div>
+
+          <div class="form-group flex-1">
+            <label class="form-label">Pickup Time <span class="text-danger">*</span></label>
+            <input
+              type="time"
+              formControlName="scheduledTime"
+              class="form-input"
+              id="pickup-time-input"
+            />
+            <div *ngIf="scheduleForm.get('scheduledTime')?.touched && scheduleForm.get('scheduledTime')?.errors" class="form-error">
+              Pickup time is required.
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="existingSchedule" class="existing-notice mt-2 mb-4">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Currently scheduled by Officer <code>{{ existingSchedule.scheduledByOfficerUserId }}</code> for {{ existingSchedule.scheduledDate }} at {{ existingSchedule.scheduledTime }}</span>
+        </div>
+
+        <button type="submit" [disabled]="isSaving || scheduleForm.invalid" class="btn btn-success btn-lg mt-4" id="save-pickup-btn">
+          <span *ngIf="!isSaving">Save Pickup Schedule</span>
+          <span *ngIf="isSaving">Saving Schedule...</span>
+        </button>
+      </form>
+    </div>
+
+  </div>
+</main>

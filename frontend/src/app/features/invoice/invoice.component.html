@@ -1,0 +1,136 @@
+<app-header class="no-print"></app-header>
+
+<main class="page-main">
+  <div class="container invoice-container">
+    
+    <div class="invoice-actions no-print mb-4">
+      <a routerLink="/customer/dashboard" class="btn btn-secondary btn-sm">
+        &larr; Back to Dashboard
+      </a>
+      <button (click)="onPrint()" class="btn btn-primary btn-sm" id="print-invoice-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        Print Invoice
+      </button>
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="errorMessage" class="alert alert-danger mb-4 no-print">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state card no-print">
+      <div class="spinner"></div>
+      <span>Loading invoice data...</span>
+    </div>
+
+    <!-- US-9 Invoice Sheet (Read-only + 12 fields) -->
+    <div *ngIf="!isLoading && invoice" class="invoice-sheet card">
+      <!-- Invoice Header -->
+      <div class="invoice-sheet-header">
+        <div>
+          <h2 class="brand-title">ParcelMS</h2>
+          <span class="brand-sub">Official Parcel Service Invoice</span>
+        </div>
+        <div class="invoice-meta">
+          <div class="meta-row">
+            <span class="meta-label">Booking ID:</span>
+            <span class="meta-value"><strong>{{ invoice.bookingId }}</strong></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Payment Date/Time:</span>
+            <span class="meta-value">{{ (invoice.parcelPaymentTime | date:'medium') || 'Completed' }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Status:</span>
+            <span class="badge badge-success">PAID</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="invoice-divider" />
+
+      <!-- 12 Required Fields from US-9 -->
+      <div class="invoice-grid">
+        <!-- 1. Receiver Information -->
+        <div class="invoice-section">
+          <h3 class="section-heading">Receiver Details</h3>
+          <div class="info-row">
+            <span class="info-label">Receiver Name:</span>
+            <span class="info-val">{{ invoice.receiverName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Delivery Address:</span>
+            <span class="info-val">{{ invoice.receiverAddress }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Receiver PIN Code:</span>
+            <span class="info-val">{{ invoice.receiverPin }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Receiver Mobile:</span>
+            <span class="info-val">{{ invoice.receiverMobile }}</span>
+          </div>
+        </div>
+
+        <!-- 2. Parcel & Shipment Details -->
+        <div class="invoice-section">
+          <h3 class="section-heading">Parcel & Shipping Details</h3>
+          <div class="info-row">
+            <span class="info-label">Parcel Weight:</span>
+            <span class="info-val">{{ invoice.parcelWeight }} kg</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Contents Description:</span>
+            <span class="info-val">{{ invoice.parcelContentsDescription || 'N/A' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Delivery Speed / Type:</span>
+            <span class="info-val"><span class="badge badge-secondary">{{ invoice.parcelDeliveryType }}</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Packing Preference:</span>
+            <span class="info-val">{{ invoice.parcelPackingPreference }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="invoice-grid mt-4">
+        <!-- 3. Timing Details -->
+        <div class="invoice-section">
+          <h3 class="section-heading">Timing & Schedule</h3>
+          <div class="info-row">
+            <span class="info-label">Pickup Time:</span>
+            <span class="info-val">{{ invoice.parcelPickupTime || 'Standard Pickup Window' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Dropoff Time:</span>
+            <span class="info-val">{{ invoice.parcelDropoffTime || 'Standard Dropoff Window' }}</span>
+          </div>
+        </div>
+
+        <!-- 4. Cost Summary -->
+        <div class="invoice-section cost-summary-section">
+          <h3 class="section-heading">Payment Information</h3>
+          <div class="info-row">
+            <span class="info-label">Payment Status:</span>
+            <span class="info-val text-success font-semibold">Payment Completed</span>
+          </div>
+          <div class="total-row mt-3">
+            <span class="total-label">Parcel Service Cost:</span>
+            <span class="total-val">${{ invoice.parcelServiceCost.toFixed(2) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoice Footer Note -->
+      <div class="invoice-footer mt-8">
+        <p>Thank you for choosing Parcel Management System. For inquiries or tracking updates, keep this Booking ID for reference.</p>
+      </div>
+    </div>
+  </div>
+</main>

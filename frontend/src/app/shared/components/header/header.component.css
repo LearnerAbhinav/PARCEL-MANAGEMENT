@@ -1,0 +1,7 @@
+/* Component scoped styles if needed, inheriting from global styles.css */
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 4.25rem;
+}

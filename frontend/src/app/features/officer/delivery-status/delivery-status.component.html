@@ -1,0 +1,99 @@
+<app-header></app-header>
+
+<main class="page-main">
+  <div class="container delivery-status-container">
+    
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Delivery Status Update (Officer)</h1>
+        <p class="page-subtitle">Search a package by Booking ID and update its checkpoint in the logistics pipeline</p>
+      </div>
+    </div>
+
+    <!-- Search Form (US-13) -->
+    <div class="card search-card mb-6">
+      <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form-row">
+        <div class="form-group flex-1">
+          <label class="form-label">Enter Booking ID (12 Digits) <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            formControlName="bookingId"
+            class="form-input"
+            placeholder="e.g. 102938475612"
+            maxlength="12"
+            id="status-booking-search-input"
+          />
+        </div>
+        <button type="submit" [disabled]="isLoading || searchForm.invalid" class="btn btn-primary" id="status-search-btn">
+          <span *ngIf="!isLoading">Search Package</span>
+          <span *ngIf="isLoading">Searching...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Feedback Alerts -->
+    <div *ngIf="successMessage" class="alert alert-success mb-6">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>{{ successMessage }}</span>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger mb-6">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Status Update Panel (US-13: Picked Up, In Transit, Delivered, Returned) -->
+    <div *ngIf="currentPackage" class="card update-card">
+      <div class="current-status-banner">
+        <div>
+          <span class="text-secondary text-sm">Booking ID</span>
+          <h2 class="pkg-id">{{ currentPackage.bookingId }}</h2>
+        </div>
+        <div class="status-indicator">
+          <span class="text-secondary text-sm">Current Status</span>
+          <div class="badge badge-lg mt-1" [ngClass]="getStatusBadge(currentPackage.currentStatus)">
+            {{ currentPackage.currentStatus }}
+          </div>
+        </div>
+      </div>
+
+      <hr class="card-divider" />
+
+      <form [formGroup]="updateForm" (ngSubmit)="onUpdateStatus()" class="status-form mt-4">
+        <div class="form-group">
+          <label class="form-label">Select New Checkpoint Status <span class="text-danger">*</span></label>
+          <div class="status-select-grid">
+            <label *ngFor="let s of allowedStatuses" class="status-radio-card" [class.selected]="updateForm.get('newStatus')?.value === s">
+              <input type="radio" formControlName="newStatus" [value]="s" />
+              <span class="status-name">{{ s }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group mt-4">
+          <label class="form-label">Status Update Remarks / Station Notes</label>
+          <input
+            type="text"
+            formControlName="remarks"
+            class="form-input"
+            placeholder="e.g. Scanned at Central Sorting Hub 4"
+            maxlength="255"
+            id="status-remarks-input"
+          />
+        </div>
+
+        <button type="submit" [disabled]="isUpdating || updateForm.invalid" class="btn btn-success btn-lg mt-6" id="save-status-btn">
+          <span *ngIf="!isUpdating">Save Status Update</span>
+          <span *ngIf="isUpdating">Updating status...</span>
+        </button>
+      </form>
+    </div>
+
+  </div>
+</main>
