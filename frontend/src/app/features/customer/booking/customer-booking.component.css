@@ -1,159 +1,218 @@
-.booking-banner {
+/* Stepper UI */
+.stepper-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 2rem;
   background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
-  padding: 2.5rem 0;
-  margin-bottom: 2rem;
 }
 
-.page-title {
-  font-size: 2rem;
-  color: var(--text-main);
-  margin-bottom: 0.5rem;
-}
-
-.page-subtitle {
-  color: var(--text-muted);
-  font-size: 1.0625rem;
-}
-
-.booking-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-@media (min-width: 992px) {
-  .booking-grid {
-    grid-template-columns: 2fr 1fr;
-  }
-}
-
-.form-sections {
+.step {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 2;
+  flex: 1;
 }
 
-.form-card {
-  padding: 2rem;
-}
-
-.step-indicator {
-  display: inline-flex;
+.step-circle {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--secondary-light);
+  color: var(--text-muted);
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  background: var(--primary-soft);
-  color: var(--primary);
-  border-radius: 50%;
-  font-size: 0.875rem;
-  font-weight: 700;
-  margin-right: 0.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  border: 2px solid var(--border);
+  transition: all 0.2s ease;
 }
 
-/* Custom Toggle Switches */
-.toggle-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-.toggle-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-.slider {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  background-color: #cbd5e1;
-  transition: .3s;
-  border-radius: 34px;
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background-color: white;
-  transition: .3s;
-  border-radius: 50%;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-}
-input:checked + .slider {
-  background-color: var(--primary);
-}
-input:checked + .slider:before {
-  transform: translateX(20px);
-}
-.toggle-label {
-  font-size: 0.9375rem;
-  color: var(--text-main);
+.step-label {
+  font-size: 0.8125rem;
   font-weight: 500;
-}
-
-/* Sticky Sidebar */
-.sticky-sidebar {
-  position: sticky;
-  top: 6rem; /* below the sticky navbar */
-  border-top: 4px solid var(--primary);
-}
-
-.cost-title {
-  font-size: 1.25rem;
-  margin-bottom: 0.25rem;
-}
-.cost-subtitle {
-  font-size: 0.875rem;
   color: var(--text-muted);
-  margin-bottom: 1.5rem;
 }
 
-.breakdown-list {
+.step.active .step-circle {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-light);
+}
+.step.active .step-label {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.step.completed .step-circle {
+  background: var(--success);
+  color: white;
+  border-color: var(--success);
+}
+.step.completed .step-label {
+  color: var(--text-main);
+}
+
+.step-line {
+  flex: 2;
+  height: 2px;
+  background: var(--border);
+  margin-top: -1.5rem;
+}
+.step.completed + .step-line {
+  background: var(--success);
+}
+
+/* Wizard Content */
+.wizard-step {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.wizard-row {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 2rem;
+}
+@media (min-width: 768px) {
+  .wizard-row { flex-direction: row; }
 }
 
-.breakdown-item {
+.wizard-col {
+  flex: 1;
+}
+
+.wizard-divider {
+  width: 1px;
+  background: var(--border);
+  display: none;
+}
+@media (min-width: 768px) {
+  .wizard-divider { display: block; }
+}
+
+.section-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+}
+
+/* Checkboxes */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.checkbox-label input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primary);
+}
+.checkbox-text {
+  font-size: 0.875rem;
+  color: var(--text-main);
+}
+
+/* Checkout */
+.checkout-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+@media (min-width: 768px) {
+  .checkout-layout { flex-direction: row; }
+}
+
+.checkout-details {
+  flex: 2;
+  background: var(--bg-main);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.summary-item {
+  display: flex;
+  flex-direction: column;
+}
+.summary-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.summary-value {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.checkout-cost {
+  flex: 1;
+  background: white;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--primary-light);
+  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.05);
+}
+
+.cost-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cost-row {
   display: flex;
   justify-content: space-between;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: var(--text-main);
 }
 
 .cost-divider {
-  border: none;
-  border-top: 1px dashed var(--border);
+  height: 1px;
+  background: var(--border);
   margin: 0.5rem 0;
 }
 
-.breakdown-total {
+.cost-total {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 1.125rem;
   font-weight: 700;
-  color: var(--text-main);
+  font-size: 1rem;
 }
-.total-amount {
-  font-size: 1.5rem;
+.cost-total .amount {
+  font-size: 1.25rem;
   color: var(--primary);
 }
 
-.secure-badge {
+/* Actions */
+.wizard-actions {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  font-weight: 600;
+  justify-content: space-between;
+  padding-top: 1rem;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }

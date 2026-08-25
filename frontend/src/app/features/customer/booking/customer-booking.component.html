@@ -1,225 +1,255 @@
 <app-header></app-header>
 
-<main class="page-main animate-fade-in">
-  <!-- Booking Header Banner -->
-  <div class="booking-banner">
-    <div class="container banner-container">
-      <div>
-        <h1 class="page-title">Book a Parcel Service</h1>
-        <p class="page-subtitle">Schedule a secure, tracked delivery in minutes.</p>
-      </div>
+<main class="page-main">
+  <div class="page-container">
+    <div class="page-header">
+      <h1 class="page-title">Book a Parcel Service</h1>
+      <p class="page-subtitle">Schedule a secure delivery with our multi-step wizard.</p>
     </div>
-  </div>
 
-  <div class="container mt-6">
-    <div *ngIf="errorMessage" class="alert alert-danger animate-fade-in">
+    <div *ngIf="errorMessage" class="alert alert-danger mb-4">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
       </svg>
       <span>{{ errorMessage }}</span>
     </div>
 
-    <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()" class="booking-grid">
-      <!-- Left Column: Form Fields -->
-      <div class="form-sections">
+    <!-- Stepper Indicator -->
+    <div class="stepper-container card mb-6">
+      <div class="step" [class.active]="currentStep === 1" [class.completed]="currentStep > 1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Addresses</div>
+      </div>
+      <div class="step-line"></div>
+      
+      <div class="step" [class.active]="currentStep === 2" [class.completed]="currentStep > 2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Parcel Specs</div>
+      </div>
+      <div class="step-line"></div>
+      
+      <div class="step" [class.active]="currentStep === 3" [class.completed]="currentStep > 3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Logistics Options</div>
+      </div>
+      <div class="step-line"></div>
+      
+      <div class="step" [class.active]="currentStep === 4">
+        <div class="step-circle">4</div>
+        <div class="step-label">Checkout</div>
+      </div>
+    </div>
+
+    <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+      
+      <!-- STEP 1: Addresses -->
+      <div class="card wizard-step" *ngIf="currentStep === 1">
+        <div class="card-header">
+          <h2 class="card-title">Step 1: Contact & Address Information</h2>
+        </div>
         
-        <!-- Section 1: Sender Information -->
-        <div class="card form-card">
-          <div class="card-header" style="flex-direction: column; align-items: flex-start; gap: 0.25rem;">
-            <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
-              <h3 class="card-section-title">
-                <span class="step-indicator">1</span> Sender Details
-              </h3>
-              <span class="badge badge-secondary">Pre-populated</span>
-            </div>
-            <p class="text-sm text-muted" style="margin-left: 2.25rem;">These details are securely locked to your registered customer profile.</p>
-          </div>
-          <div class="form-row">
-            <div class="form-group flex-1">
+        <div class="wizard-row">
+          <!-- Sender Column (Readonly) -->
+          <div class="wizard-col">
+            <h3 class="section-heading mb-4">
+              Sender Details <span class="badge badge-secondary ml-2">Locked</span>
+            </h3>
+            <p class="text-sm text-muted mb-4">Pulled securely from your profile.</p>
+            
+            <div class="form-group">
               <label class="form-label">Full Name</label>
-              <input type="text" formControlName="senderName" class="form-input bg-readonly" readonly />
+              <input type="text" formControlName="senderName" class="form-control bg-readonly" readonly />
             </div>
-            <div class="form-group flex-1">
+            <div class="form-group">
               <label class="form-label">Contact Number</label>
-              <input type="text" formControlName="senderContactDetails" class="form-input bg-readonly" readonly />
+              <input type="text" formControlName="senderContactDetails" class="form-control bg-readonly" readonly />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pickup Address</label>
+              <input type="text" formControlName="senderAddress" class="form-control bg-readonly" readonly />
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Pickup Address</label>
-            <input type="text" formControlName="senderAddress" class="form-input bg-readonly" readonly />
-          </div>
-        </div>
-
-        <!-- Section 2: Receiver Information -->
-        <div class="card form-card">
-          <div class="card-header">
-            <h3 class="card-section-title">
-              <span class="step-indicator">2</span> Recipient Details
-            </h3>
-          </div>
-          <div class="form-row">
-            <div class="form-group flex-1">
+          
+          <div class="wizard-divider"></div>
+          
+          <!-- Receiver Column -->
+          <div class="wizard-col">
+            <h3 class="section-heading mb-4">Recipient Details</h3>
+            <p class="text-sm text-muted mb-4">Where should we deliver this parcel?</p>
+            
+            <div class="form-group">
               <label class="form-label">Receiver Name <span class="required">*</span></label>
-              <input type="text" formControlName="receiverName" class="form-input" placeholder="e.g. Jane Doe" [ngClass]="{'is-invalid': bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.invalid}" />
-              <div *ngIf="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.errors" class="invalid-feedback">
-                Receiver name is required.
-              </div>
+              <input type="text" formControlName="receiverName" class="form-control" [class.is-invalid]="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.invalid" />
+              <div *ngIf="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.errors" class="invalid-feedback">Required</div>
             </div>
-            <div class="form-group flex-1">
+            <div class="form-group">
               <label class="form-label">Receiver Contact <span class="required">*</span></label>
-              <input type="text" formControlName="receiverContactDetails" class="form-input" placeholder="10-digit mobile" [ngClass]="{'is-invalid': bookingForm.get('receiverContactDetails')?.touched && bookingForm.get('receiverContactDetails')?.invalid}" />
-              <div *ngIf="bookingForm.get('receiverContactDetails')?.touched && bookingForm.get('receiverContactDetails')?.errors" class="invalid-feedback">
-                Valid 10-digit number required.
+              <input type="text" formControlName="receiverContactDetails" class="form-control" placeholder="10 digits" [class.is-invalid]="bookingForm.get('receiverContactDetails')?.touched && bookingForm.get('receiverContactDetails')?.invalid" />
+            </div>
+            <div class="form-row" style="margin-bottom: 0;">
+              <div class="form-group flex-2">
+                <label class="form-label">Delivery Address <span class="required">*</span></label>
+                <input type="text" formControlName="receiverAddress" class="form-control" [class.is-invalid]="bookingForm.get('receiverAddress')?.touched && bookingForm.get('receiverAddress')?.invalid" />
               </div>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group flex-2">
-              <label class="form-label">Delivery Address <span class="required">*</span></label>
-              <input type="text" formControlName="receiverAddress" class="form-input" placeholder="Street, Landmark, City" [ngClass]="{'is-invalid': bookingForm.get('receiverAddress')?.touched && bookingForm.get('receiverAddress')?.invalid}" />
-            </div>
-            <div class="form-group flex-1">
-              <label class="form-label">PIN Code <span class="required">*</span></label>
-              <input type="text" formControlName="receiverPinCode" class="form-input" placeholder="560001" [ngClass]="{'is-invalid': bookingForm.get('receiverPinCode')?.touched && bookingForm.get('receiverPinCode')?.invalid}" />
+              <div class="form-group flex-1">
+                <label class="form-label">PIN Code <span class="required">*</span></label>
+                <input type="text" formControlName="receiverPinCode" class="form-control" [class.is-invalid]="bookingForm.get('receiverPinCode')?.touched && bookingForm.get('receiverPinCode')?.invalid" />
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Section 3: Parcel Details -->
-        <div class="card form-card">
-          <div class="card-header">
-            <h3 class="card-section-title">
-              <span class="step-indicator">3</span> Parcel Specifications
-            </h3>
-          </div>
-          <div class="form-row">
-            <div class="form-group flex-1">
+      <!-- STEP 2: Parcel Specifications -->
+      <div class="card wizard-step" *ngIf="currentStep === 2">
+        <div class="card-header">
+          <h2 class="card-title">Step 2: Parcel Specifications</h2>
+        </div>
+        <div class="wizard-row">
+          <div class="wizard-col">
+            <div class="form-group">
               <label class="form-label">Parcel Size <span class="required">*</span></label>
               <select formControlName="parcelSize" class="form-select">
                 <option *ngFor="let size of parcelSizes" [value]="size">{{ size }}</option>
               </select>
             </div>
-            <div class="form-group flex-1">
+            <div class="form-group">
               <label class="form-label">Weight (kg) <span class="required">*</span></label>
-              <input type="number" step="0.1" formControlName="parcelWeight" class="form-input" placeholder="e.g. 1.5" [ngClass]="{'is-invalid': bookingForm.get('parcelWeight')?.touched && bookingForm.get('parcelWeight')?.invalid}" />
+              <input type="number" step="0.1" formControlName="parcelWeight" class="form-control" [class.is-invalid]="bookingForm.get('parcelWeight')?.touched && bookingForm.get('parcelWeight')?.invalid" />
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Contents Description (Optional)</label>
-            <input type="text" formControlName="contentsDescription" class="form-input" placeholder="e.g. Books, Documents, Electronics" />
+          <div class="wizard-col">
+            <div class="form-group">
+              <label class="form-label">Contents Description (Optional)</label>
+              <textarea formControlName="contentsDescription" class="form-control" rows="4" placeholder="Briefly describe the contents..."></textarea>
+            </div>
           </div>
         </div>
+      </div>
 
-        <!-- Section 4: Preferences -->
-        <div class="card form-card">
-          <div class="card-header">
-            <h3 class="card-section-title">
-              <span class="step-indicator">4</span> Logistics Preferences
-            </h3>
-          </div>
-          <div class="form-row">
-            <div class="form-group flex-1">
+      <!-- STEP 3: Logistics Options -->
+      <div class="card wizard-step" *ngIf="currentStep === 3">
+        <div class="card-header">
+          <h2 class="card-title">Step 3: Logistics Options</h2>
+        </div>
+        <div class="wizard-row">
+          <div class="wizard-col">
+            <div class="form-group">
               <label class="form-label">Delivery Speed <span class="required">*</span></label>
               <select formControlName="deliverySpeed" class="form-select">
                 <option *ngFor="let speed of deliverySpeeds" [value]="speed">{{ speed }}</option>
               </select>
             </div>
-            <div class="form-group flex-1">
+            <div class="form-group">
               <label class="form-label">Packaging Type <span class="required">*</span></label>
               <select formControlName="packagingPreference" class="form-select">
                 <option *ngFor="let pkg of packagingPreferences" [value]="pkg">{{ pkg }}</option>
               </select>
             </div>
           </div>
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label class="form-label">Pickup Schedule</label>
-              <div style="display: flex; gap: 0.5rem;">
-                <input type="date" formControlName="pickupDate" class="form-input" style="flex: 3" />
-                <input type="time" formControlName="pickupTime" class="form-input" style="flex: 2" />
+          <div class="wizard-col">
+            <div class="form-group">
+              <label class="form-label">Add-on Services</label>
+              <div class="checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="insuranceOptedIn" />
+                  <span class="checkbox-text">Parcel Insurance (+5% of base cost)</span>
+                </label>
+                <label class="checkbox-label mt-2">
+                  <input type="checkbox" formControlName="trackingOptedIn" />
+                  <span class="checkbox-text">Priority Real-time Tracking (+$2.00)</span>
+                </label>
               </div>
             </div>
-            <div class="form-group flex-1">
-              <label class="form-label">Dropoff Schedule</label>
-              <div style="display: flex; gap: 0.5rem;">
-                <input type="date" formControlName="dropoffDate" class="form-input" style="flex: 3" />
-                <input type="time" formControlName="dropoffTime" class="form-input" style="flex: 2" />
-              </div>
-            </div>
-          </div>
-          
-          <!-- Toggles instead of basic checkboxes -->
-          <div class="services-toggles mt-4">
-            <label class="toggle-switch">
-              <input type="checkbox" formControlName="insuranceOptedIn" />
-              <span class="slider"></span>
-              <span class="toggle-label">Parcel Insurance (+5% coverage)</span>
-            </label>
-            <label class="toggle-switch mt-3">
-              <input type="checkbox" formControlName="trackingOptedIn" />
-              <span class="slider"></span>
-              <span class="toggle-label">Priority Real-time Tracking</span>
-            </label>
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Sticky Price Summary -->
-      <div class="cost-sidebar">
-        <div class="card cost-card sticky-sidebar">
-          <h3 class="cost-title">Estimation Summary</h3>
-          <p class="cost-subtitle">Calculated dynamically based on size, weight, and distance.</p>
-          
-          <div *ngIf="isCalculating" class="loading-state">
-            <div class="spinner"></div>
-            <span>Calculating optimal rate...</span>
-          </div>
-
-          <div *ngIf="priceBreakdown && !isCalculating" class="breakdown-list animate-fade-in">
-            <div class="breakdown-item">
-              <span>Base Cost (Size & Weight)</span>
-              <span>${{ priceBreakdown.baseCost.toFixed(2) }}</span>
-            </div>
-            <div class="breakdown-item">
-              <span>Shipping Speed</span>
-              <span>${{ priceBreakdown.shippingCost.toFixed(2) }}</span>
-            </div>
-            <div class="breakdown-item">
-              <span>Packaging Option</span>
-              <span>${{ priceBreakdown.packagingCost.toFixed(2) }}</span>
-            </div>
-            <div class="breakdown-item text-success" *ngIf="priceBreakdown.insuranceCost > 0">
-              <span>Insurance Coverage</span>
-              <span>+ ${{ priceBreakdown.insuranceCost.toFixed(2) }}</span>
-            </div>
-            <div class="breakdown-item text-success" *ngIf="priceBreakdown.trackingCost > 0">
-              <span>Priority Tracking</span>
-              <span>+ ${{ priceBreakdown.trackingCost.toFixed(2) }}</span>
-            </div>
-            <hr class="cost-divider" />
-            <div class="breakdown-total">
-              <span>Total Payable</span>
-              <span class="total-amount">${{ priceBreakdown.totalCost.toFixed(2) }}</span>
+      <!-- STEP 4: Checkout -->
+      <div class="card wizard-step" *ngIf="currentStep === 4">
+        <div class="card-header">
+          <h2 class="card-title">Step 4: Review & Checkout</h2>
+        </div>
+        
+        <div class="checkout-layout">
+          <div class="checkout-details">
+            <h3 class="section-heading mb-4">Booking Summary</h3>
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="summary-label">Sender</span>
+                <span class="summary-value">{{ bookingForm.value.senderName }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Receiver</span>
+                <span class="summary-value">{{ bookingForm.value.receiverName }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Parcel Size</span>
+                <span class="summary-value">{{ bookingForm.value.parcelSize }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Weight</span>
+                <span class="summary-value">{{ bookingForm.value.parcelWeight }} kg</span>
+              </div>
             </div>
           </div>
 
-          <button type="submit" [disabled]="isLoading || bookingForm.invalid" class="btn btn-primary btn-block btn-lg mt-6" id="proceed-to-payment-btn">
-            <span *ngIf="!isLoading">Confirm & Checkout</span>
-            <span *ngIf="isLoading" class="flex-inline">
-              <div class="spinner-sm"></div> Processing...
-            </span>
-          </button>
+          <div class="checkout-cost">
+            <h3 class="section-heading mb-4">Cost Estimation</h3>
+            
+            <div *ngIf="isCalculating" class="text-center mt-4">
+              <div class="spinner"></div>
+              <p class="text-sm text-muted">Calculating rate...</p>
+            </div>
 
-          <div class="secure-badge mt-4">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            256-bit Secure Transaction
+            <div *ngIf="!isCalculating && priceBreakdown" class="cost-breakdown">
+              <div class="cost-row">
+                <span>Base Cost (Size/Weight)</span>
+                <span>${{ priceBreakdown.baseCost.toFixed(2) }}</span>
+              </div>
+              <div class="cost-row">
+                <span>Shipping Speed</span>
+                <span>${{ priceBreakdown.shippingCost.toFixed(2) }}</span>
+              </div>
+              <div class="cost-row">
+                <span>Packaging Option</span>
+                <span>${{ priceBreakdown.packagingCost.toFixed(2) }}</span>
+              </div>
+              <div class="cost-row text-success" *ngIf="priceBreakdown.insuranceCost > 0">
+                <span>Insurance</span>
+                <span>+ ${{ priceBreakdown.insuranceCost.toFixed(2) }}</span>
+              </div>
+              <div class="cost-row text-success" *ngIf="priceBreakdown.trackingCost > 0">
+                <span>Priority Tracking</span>
+                <span>+ ${{ priceBreakdown.trackingCost.toFixed(2) }}</span>
+              </div>
+              
+              <div class="cost-divider"></div>
+              
+              <div class="cost-total">
+                <span>Total Payable</span>
+                <span class="amount">${{ priceBreakdown.totalCost.toFixed(2) }}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- Navigation Actions -->
+      <div class="wizard-actions mt-6">
+        <button type="button" class="btn btn-secondary" *ngIf="currentStep > 1" (click)="prevStep()">
+          Back
+        </button>
+        <div style="flex: 1"></div>
+        <button type="button" class="btn btn-primary" *ngIf="currentStep < 4" (click)="nextStep()">
+          Next Step &rarr;
+        </button>
+        <button type="submit" class="btn btn-primary" *ngIf="currentStep === 4" [disabled]="isLoading || bookingForm.invalid">
+          <span *ngIf="!isLoading">Confirm & Pay</span>
+          <span *ngIf="isLoading" class="flex-inline"><div class="spinner-sm"></div> Processing</span>
+        </button>
+      </div>
+
     </form>
   </div>
 </main>

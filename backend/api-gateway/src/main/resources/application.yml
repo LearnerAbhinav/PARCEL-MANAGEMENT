@@ -1,6 +1,7 @@
 server:
   port: 8088
 
+
 spring:
   application:
     name: api-gateway
@@ -13,7 +14,9 @@ spring:
       globalcors:
         corsConfigurations:
           '[/**]':
-            allowedOrigins: "http://localhost:4200"
+            allowedOrigins: 
+              - "http://localhost:4200"
+              - "http://127.0.0.1:4200"
             allowedMethods:
               - GET
               - POST
@@ -61,7 +64,8 @@ eureka:
     service-url:
       defaultZone: http://localhost:8761/eureka/
   instance:
-    prefer-ip-address: true
+    hostname: localhost
+    prefer-ip-address: false
 
 logging:
   level:

@@ -19,7 +19,7 @@ public class JwtTokenProvider {
     private final long expirationMs;
 
     public JwtTokenProvider(
-            @Value("${jwt.secret:parcel-management-system-jwt-secret-key-must-be-at-least-256-bits-long}") String secret,
+            @Value("${jwt.secret:parcel-management-system-jwt-secret-key-change-in-production}") String secret,
             @Value("${jwt.expiration-ms:86400000}") long expirationMs) {
         
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);

@@ -113,7 +113,7 @@ services:
       context: ./backend/api-gateway
     container_name: pms-api-gateway
     ports:
-      - "8080:8080"
+      - "8088:8088"
     environment:
       - EUREKA_URI=http://service-registry:8761/eureka/
     depends_on:
@@ -241,6 +241,17 @@ services:
     depends_on:
       service-registry:
         condition: service_healthy
+
+  # ─── Frontend UI ──────────────────────────────────────────────────────────────
+  
+  frontend:
+    build:
+      context: ./frontend
+    container_name: pms-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-gateway
 
 volumes:
   pms-auth-data:

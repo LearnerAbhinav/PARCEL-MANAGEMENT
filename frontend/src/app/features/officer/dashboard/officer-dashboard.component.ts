@@ -41,6 +41,14 @@ export class OfficerDashboardComponent implements OnInit {
     });
   }
 
+  getInTransitCount(): number {
+    return this.recentPackages.filter(p => p.currentStatus === 'IN_TRANSIT').length;
+  }
+
+  getAwaitingPickupCount(): number {
+    return this.recentPackages.filter(p => p.currentStatus === 'BOOKED').length;
+  }
+
   getStatusClass(status: string): string {
     switch (status) {
       case 'BOOKED': return 'badge-secondary';

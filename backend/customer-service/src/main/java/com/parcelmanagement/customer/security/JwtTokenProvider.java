@@ -16,7 +16,7 @@ public class JwtTokenProvider {
     private final SecretKey secretKey;
 
     public JwtTokenProvider(
-            @Value("${jwt.secret:parcel-management-system-jwt-secret-key-must-be-at-least-256-bits-long}") String secret) {
+            @Value("${jwt.secret:parcel-management-system-jwt-secret-key-change-in-production}") String secret) {
         
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         if (keyBytes.length < 32) {

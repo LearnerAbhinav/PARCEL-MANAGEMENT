@@ -1,48 +1,54 @@
 server:
   port: 8082
 
+
 spring:
   application:
     name: customer-service
   datasource:
-    url: jdbc:mysql://localhost:3306/customer_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:root}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:h2:mem:customer_db;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
   jpa:
     hibernate:
-      ddl-auto: validate
+      # Flyway owns the schema; Hibernate never mutates or validates it.
+      ddl-auto: none
+    open-in-view: false
     show-sql: false
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
   flyway:
     enabled: true
     baseline-on-migrate: true
-    locations: classpath:db/migration
 
 jwt:
   secret: ${JWT_SECRET:parcel-management-system-jwt-secret-key-change-in-production}
 
+app:
+  support:
+    phone: ${SUPPORT_PHONE:+91-1800-123-4567}
+    email: ${SUPPORT_EMAIL:support@parcelmanagement.com}
+    address: ${SUPPORT_ADDRESS:Parcel Management System, 1 Logistics Way, Bengaluru 560001, India}
+
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_URI:http://localhost:8761/eureka/}
   instance:
     prefer-ip-address: true
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+
 springdoc:
-  api-docs:
-    path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
-
-support:
-  contact:
-    phone: ${SUPPORT_PHONE:+1-800-PARCEL-01}
-    email: ${SUPPORT_EMAIL:support@parcelmanagement.com}
-    address: ${SUPPORT_ADDRESS:Parcel Management HQ}
-
-logging:
-  level:
-    com.parcelmanagement.customer: DEBUG
+  api-docs:
+    path: /v3/api-docs

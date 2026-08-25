@@ -22,7 +22,7 @@ A modern, production-grade enterprise microservices system and Angular 18 single
 ┌──────────────┐┌───────────┐┌───────────┐┌───────────┐┌───────────┐┌──────────────┐
 │ Auth Service ││ Customer  ││  Booking  ││  Payment  ││ Tracking  ││ Notification │
 │ (Port 8081)  ││  Service  ││  Service  ││  Service  ││  Service  ││   Service    │
-│              ││(Port 8082)││(Port 8083)││(Port 8084)││(Port 8085)││ (Port 8086)   │
+│              ││(Port 8082)││(Port 8083)││(Port 8084)││(Port 8085)││ (Port 8086)  │
 └──────┬───────┘└─────┬─────┘└─────┬─────┘└─────┬─────┘└─────┬─────┘└──────────────┘
        │              │            │            │              │
        ▼              ▼            ▼            ▼              ▼

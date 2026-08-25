@@ -22,6 +22,10 @@ export class CustomerBookingComponent implements OnInit {
   isCalculating = false;
   errorMessage = '';
   priceBreakdown: PriceBreakdown | null = null;
+  
+  // Stepper state
+  currentStep = 1;
+  maxSteps = 4;
 
   parcelSizes = Object.values(ParcelSize);
   deliverySpeeds = Object.values(DeliverySpeed);
@@ -125,6 +129,35 @@ export class CustomerBookingComponent implements OnInit {
         this.isCalculating = false;
       }
     });
+  }
+
+  // Wizard Navigation
+  nextStep(): void {
+    if (this.currentStep < this.maxSteps) {
+      // Basic validation check before moving next
+      if (this.currentStep === 1) {
+        if (this.bookingForm.get('receiverName')?.invalid || this.bookingForm.get('receiverContactDetails')?.invalid || this.bookingForm.get('receiverAddress')?.invalid || this.bookingForm.get('receiverPinCode')?.invalid) {
+           this.bookingForm.markAllAsTouched();
+           return;
+        }
+      } else if (this.currentStep === 2) {
+        if (this.bookingForm.get('parcelSize')?.invalid || this.bookingForm.get('parcelWeight')?.invalid) {
+           this.bookingForm.markAllAsTouched();
+           return;
+        }
+      }
+      
+      this.currentStep++;
+      if (this.currentStep === 4) {
+        this.calculatePrice(); // Ensure price is fresh for checkout
+      }
+    }
+  }
+
+  prevStep(): void {
+    if (this.currentStep > 1) {
+      this.currentStep--;
+    }
   }
 
   onSubmit(): void {
