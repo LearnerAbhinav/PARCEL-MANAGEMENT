@@ -3,8 +3,13 @@ echo ==========================================================
 echo   Starting Parcel Management System (Microservices + UI)
 echo ==========================================================
 
-set JAVA_EXE="C:\Program Files\Java\jdk-23\bin\java.exe"
 set BASE_DIR=%~dp0
+
+if defined JAVA_HOME (
+    set JAVA_EXE="%JAVA_HOME%\bin\java.exe"
+) else (
+    set JAVA_EXE="java"
+)
 
 echo [1/9] Starting Service Registry (Eureka Server :8761)...
 start "Eureka-Server" /B %JAVA_EXE% -Xms64m -Xmx256m -jar "%BASE_DIR%backend\service-registry\target\service-registry-1.0.0-SNAPSHOT.jar"
