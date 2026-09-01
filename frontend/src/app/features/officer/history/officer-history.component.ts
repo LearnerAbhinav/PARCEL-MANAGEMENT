@@ -1,10 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { BookingService } from '../../../core/services/booking.service';
 import { BookingHistoryRow, PagedResponse } from '../../../core/models/booking.model';
+import { CustomValidators } from '../../../core/validators/custom-validators';
+import { TrackingService } from '../../../core/services/tracking.service';
+import { TrackingResponse } from '../../../core/models/tracking.model';
 
 @Component({
   selector: 'app-officer-history',
@@ -13,7 +17,9 @@ import { BookingHistoryRow, PagedResponse } from '../../../core/models/booking.m
   templateUrl: './officer-history.component.html',
   styleUrls: ['./officer-history.component.css']
 })
-export class OfficerHistoryComponent implements OnInit {
+export class OfficerHistoryComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
   filterForm!: FormGroup;
   historyPage: PagedResponse<BookingHistoryRow> | null = null;
   currentPage = 0;
@@ -22,10 +28,21 @@ export class OfficerHistoryComponent implements OnInit {
   errorMessage = '';
   hasSearched = false;
 
+  // Timeline Modal State
+  selectedTimeline: TrackingResponse | null = null;
+  isTimelineLoading = false;
+  timelineErrorMessage = '';
+
+  // Today's date for max attribute on end date
+  todayDate: string;
+
   constructor(
     private fb: FormBuilder,
-    private bookingService: BookingService
-  ) {}
+    private bookingService: BookingService,
+    private trackingService: TrackingService
+  ) {
+    this.todayDate = new Date().toISOString().split('T')[0];
+  }
 
   ngOnInit(): void {
     const today = new Date().toISOString().split('T')[0];
@@ -33,9 +50,14 @@ export class OfficerHistoryComponent implements OnInit {
 
     this.filterForm = this.fb.group({
       customerId: ['', [Validators.required]],
-      startDate: [thirtyDaysAgo, [Validators.required]],
-      endDate: [today, [Validators.required]]
+      startDate: [thirtyDaysAgo, [Validators.required, CustomValidators.maxToday()]],
+      endDate: [today, [Validators.required, CustomValidators.maxToday()]]
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onSearch(): void {
@@ -66,7 +88,7 @@ export class OfficerHistoryComponent implements OnInit {
       formVal.endDate,
       page,
       this.pageSize
-    ).subscribe({
+    ).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {
@@ -103,5 +125,31 @@ export class OfficerHistoryComponent implements OnInit {
       case 'RETURNED': return 'badge-danger';
       default: return 'badge-secondary';
     }
+  }
+
+  openTimeline(bookingId: string): void {
+    this.isTimelineLoading = true;
+    this.timelineErrorMessage = '';
+    this.selectedTimeline = null;
+    
+    this.trackingService.getTrackingStatus(bookingId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.isTimelineLoading = false;
+        if (res.success && res.data) {
+          this.selectedTimeline = res.data;
+        } else {
+          this.timelineErrorMessage = 'Timeline not found.';
+        }
+      },
+      error: (err) => {
+        this.isTimelineLoading = false;
+        this.timelineErrorMessage = err.error?.message || 'Failed to fetch timeline.';
+      }
+    });
+  }
+
+  closeTimeline(): void {
+    this.selectedTimeline = null;
+    this.timelineErrorMessage = '';
   }
 }

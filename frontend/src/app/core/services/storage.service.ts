@@ -15,7 +15,16 @@ export class StorageService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    if (!token) return null;
+
+    // Check if token is expired
+    if (this.isTokenExpired(token)) {
+      this.clear();
+      return null;
+    }
+
+    return token;
   }
 
   saveUser(user: User): void {
@@ -48,6 +57,31 @@ export class StorageService {
   }
 
   hasToken(): boolean {
-    return !!this.getToken();
+    return !!this.getToken(); // getToken() now checks expiry
+  }
+
+  /**
+   * Decode JWT payload and check exp claim.
+   * Returns true if the token is expired or unparseable.
+   */
+  private isTokenExpired(token: string): boolean {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return true;
+
+      // Base64url decode the payload (second part)
+      const payload = parts[1];
+      const decoded = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+      const parsed = JSON.parse(decoded);
+
+      if (!parsed.exp) return false; // No exp claim — assume valid
+
+      // exp is in seconds, Date.now() is in milliseconds
+      const expiryMs = parsed.exp * 1000;
+      return Date.now() >= expiryMs;
+    } catch {
+      // If we can't parse the token, treat it as expired for safety
+      return true;
+    }
   }
 }

@@ -4,6 +4,7 @@ import com.parcelmanagement.booking.model.DeliverySpeed;
 import com.parcelmanagement.booking.model.PackagingPreference;
 import com.parcelmanagement.booking.model.ParcelSize;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
@@ -15,6 +16,7 @@ public class PriceCalculationRequest {
 
     @NotNull(message = "Parcel weight is required for price calculation")
     @DecimalMin(value = "0.01", message = "Parcel weight must be greater than 0")
+    @DecimalMax(value = "500.00", message = "Parcel weight cannot exceed 500 kg")
     private BigDecimal parcelWeight;
 
     @NotNull(message = "Delivery speed is required for price calculation")

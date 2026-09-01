@@ -1,26 +1,26 @@
 .pickup-container {
   max-width: 700px;
   margin: 0 auto;
-  padding-top: var(--space-6);
-  padding-bottom: var(--space-12);
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
 }
 
 .search-card {
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  padding: 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
 }
 
 .search-form-row {
   display: flex;
-  gap: var(--space-4);
+  gap: 1rem;
   align-items: flex-end;
 }
 
 .schedule-card {
-  padding: var(--space-8);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  padding: 2rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
 }
 
 .booking-summary-header {
@@ -30,22 +30,22 @@
 }
 
 .booking-id-text {
-  font-size: var(--font-2xl);
+  font-size: 1.5rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--primary);
 }
 
 .sender-info-box {
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: var(--space-4);
-  font-size: var(--font-sm);
-  color: var(--color-text-secondary);
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
 }
 
 .sender-info-box p {
-  margin-bottom: var(--space-1);
+  margin-bottom: 0.25rem;
 }
 
 .sender-info-box p:last-child {
@@ -55,10 +55,11 @@
 .existing-notice {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-xs);
+  gap: 0.5rem;
+  font-size: 0.75rem;
   color: var(--color-info);
-  padding: var(--space-3);
+  padding: 0.75rem;
   background: rgba(14, 165, 233, 0.08);
   border-radius: var(--radius-md);
 }
+

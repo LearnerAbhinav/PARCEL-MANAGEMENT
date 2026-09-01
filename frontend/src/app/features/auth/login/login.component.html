@@ -102,9 +102,9 @@
           </button>
         </div>
 
-        <!-- Quick Fill Buttons for Testing -->
-        <div class="demo-login-box">
-          <span class="demo-label">Quick fill demo credentials</span>
+        <!-- Quick Fill Buttons for Testing (Dev only) -->
+        <div class="demo-login-box" *ngIf="isDevMode">
+          <span class="demo-label">Quick fill demo credentials (dev only)</span>
           <div class="demo-buttons">
             <button type="button" class="btn btn-secondary btn-sm" (click)="fillDemoCustomer()" id="demo-customer-btn">
               👤 Customer

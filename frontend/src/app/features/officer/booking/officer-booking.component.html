@@ -44,14 +44,14 @@
           <div class="form-row">
             <div class="form-group flex-1">
               <label class="form-label">Sender Name <span class="text-danger">*</span></label>
-              <input type="text" formControlName="senderName" class="form-input" placeholder="e.g. John Doe" />
+              <input type="text" formControlName="senderName" class="form-input" placeholder="e.g. John Doe" maxlength="100" />
               <div *ngIf="bookingForm.get('senderName')?.touched && bookingForm.get('senderName')?.errors" class="form-error">
                 Sender name is required (max 100 chars).
               </div>
             </div>
             <div class="form-group flex-1">
               <label class="form-label">Sender Contact <span class="text-danger">*</span></label>
-              <input type="text" formControlName="senderContactDetails" class="form-input" placeholder="e.g. 9876543210" />
+              <input type="text" formControlName="senderContactDetails" class="form-input" placeholder="e.g. 9876543210" maxlength="10" (input)="onNumberInput($event, 'senderContactDetails')" />
               <div *ngIf="bookingForm.get('senderContactDetails')?.touched && bookingForm.get('senderContactDetails')?.errors" class="form-error">
                 Sender contact details are required.
               </div>
@@ -60,14 +60,14 @@
           <div class="form-row">
             <div class="form-group flex-2">
               <label class="form-label">Sender Address <span class="text-danger">*</span></label>
-              <input type="text" formControlName="senderAddress" class="form-input" placeholder="Complete sender address" />
+              <input type="text" formControlName="senderAddress" class="form-input" placeholder="Complete sender address" maxlength="200" />
               <div *ngIf="bookingForm.get('senderAddress')?.touched && bookingForm.get('senderAddress')?.errors" class="form-error">
                 Sender address is required.
               </div>
             </div>
             <div class="form-group flex-1">
               <label class="form-label">Registered Customer ID (Optional)</label>
-              <input type="text" formControlName="customerUserId" class="form-input" placeholder="e.g. cust1" />
+              <input type="text" formControlName="customerUserId" class="form-input" placeholder="e.g. cust1" maxlength="20" />
             </div>
           </div>
         </div>
@@ -78,14 +78,14 @@
           <div class="form-row">
             <div class="form-group flex-1">
               <label class="form-label">Receiver Name <span class="text-danger">*</span></label>
-              <input type="text" formControlName="receiverName" class="form-input" placeholder="e.g. Jane Smith" />
+              <input type="text" formControlName="receiverName" class="form-input" placeholder="e.g. Jane Smith" maxlength="100" />
               <div *ngIf="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.errors" class="form-error">
                 Receiver name is required.
               </div>
             </div>
             <div class="form-group flex-1">
               <label class="form-label">Receiver Contact (10 Digits) <span class="text-danger">*</span></label>
-              <input type="text" formControlName="receiverContactDetails" class="form-input" placeholder="9876543210" />
+              <input type="text" formControlName="receiverContactDetails" class="form-input" placeholder="9876543210" maxlength="10" (input)="onNumberInput($event, 'receiverContactDetails')" />
               <div *ngIf="bookingForm.get('receiverContactDetails')?.touched && bookingForm.get('receiverContactDetails')?.errors" class="form-error">
                 Valid 10-digit mobile required.
               </div>
@@ -94,16 +94,17 @@
           <div class="form-row">
             <div class="form-group flex-2">
               <label class="form-label">Delivery Address <span class="text-danger">*</span></label>
-              <input type="text" formControlName="receiverAddress" class="form-input" placeholder="Full address" />
+              <input type="text" formControlName="receiverAddress" class="form-input" placeholder="Full address" maxlength="200" />
               <div *ngIf="bookingForm.get('receiverAddress')?.touched && bookingForm.get('receiverAddress')?.errors" class="form-error">
                 Delivery address is required.
               </div>
             </div>
             <div class="form-group flex-1">
               <label class="form-label">Postal PIN Code <span class="text-danger">*</span></label>
-              <input type="text" formControlName="receiverPinCode" class="form-input" placeholder="560001" />
+              <input type="text" formControlName="receiverPinCode" class="form-input" placeholder="560001" maxlength="6" (input)="onNumberInput($event, 'receiverPinCode')" />
               <div *ngIf="bookingForm.get('receiverPinCode')?.touched && bookingForm.get('receiverPinCode')?.errors" class="form-error">
-                PIN code required.
+                <span *ngIf="bookingForm.get('receiverPinCode')?.errors?.['required']">PIN code required.</span>
+                <span *ngIf="bookingForm.get('receiverPinCode')?.errors?.['invalidPin']">{{ bookingForm.get('receiverPinCode')?.errors?.['invalidPin'] }}</span>
               </div>
             </div>
           </div>
@@ -121,7 +122,7 @@
             </div>
             <div class="form-group flex-1">
               <label class="form-label">Weight (kg) <span class="text-danger">*</span></label>
-              <input type="number" step="0.1" formControlName="parcelWeight" class="form-input" placeholder="1.0" />
+              <input type="number" step="0.1" min="0.1" max="500" formControlName="parcelWeight" class="form-input" placeholder="1.0" />
               <div *ngIf="bookingForm.get('parcelWeight')?.touched && bookingForm.get('parcelWeight')?.errors" class="form-error">
                 Weight must be greater than 0 kg.
               </div>
@@ -129,7 +130,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Contents Description</label>
-            <input type="text" formControlName="contentsDescription" class="form-input" placeholder="e.g. Commercial Goods, Parcels" />
+            <input type="text" formControlName="contentsDescription" class="form-input" placeholder="e.g. Commercial Goods, Parcels" maxlength="500" />
           </div>
         </div>
 
@@ -177,28 +178,28 @@
           <div *ngIf="priceBreakdown" class="breakdown-list">
             <div class="breakdown-item">
               <span>Base Cost</span>
-              <span>${{ priceBreakdown.baseCost.toFixed(2) }}</span>
+              <span>₹{{ priceBreakdown.baseCost.toFixed(2) }}</span>
             </div>
             <div class="breakdown-item">
               <span>Shipping Speed</span>
-              <span>${{ priceBreakdown.shippingCost.toFixed(2) }}</span>
+              <span>₹{{ priceBreakdown.shippingCost.toFixed(2) }}</span>
             </div>
             <div class="breakdown-item">
               <span>Packaging</span>
-              <span>${{ priceBreakdown.packagingCost.toFixed(2) }}</span>
+              <span>₹{{ priceBreakdown.packagingCost.toFixed(2) }}</span>
             </div>
             <div class="breakdown-item" *ngIf="priceBreakdown.insuranceCost > 0">
               <span>Insurance</span>
-              <span>${{ priceBreakdown.insuranceCost.toFixed(2) }}</span>
+              <span>₹{{ priceBreakdown.insuranceCost.toFixed(2) }}</span>
             </div>
             <div class="breakdown-item" *ngIf="priceBreakdown.trackingCost > 0">
               <span>Priority Tracking</span>
-              <span>${{ priceBreakdown.trackingCost.toFixed(2) }}</span>
+              <span>₹{{ priceBreakdown.trackingCost.toFixed(2) }}</span>
             </div>
             <hr class="cost-divider" />
             <div class="breakdown-total">
               <span>Total Amount</span>
-              <span class="total-amount">${{ priceBreakdown.totalCost.toFixed(2) }}</span>
+              <span class="total-amount">₹{{ priceBreakdown.totalCost.toFixed(2) }}</span>
             </div>
           </div>
 
@@ -211,3 +212,4 @@
     </form>
   </div>
 </main>
+

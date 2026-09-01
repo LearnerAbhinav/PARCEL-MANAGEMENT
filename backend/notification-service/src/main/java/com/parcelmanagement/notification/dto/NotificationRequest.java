@@ -1,6 +1,5 @@
 package com.parcelmanagement.notification.dto;
 
-import java.time.LocalDateTime;
 
 public class NotificationRequest {
     private String recipientUserId;

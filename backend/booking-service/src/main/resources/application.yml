@@ -3,6 +3,10 @@ server:
 
 
 spring:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
   application:
     name: booking-service
   datasource:
@@ -14,9 +18,10 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+    open-in-view: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
+        dialect: org.hibernate.dialect.H2Dialect
   flyway:
     enabled: true
     baseline-on-migrate: true
@@ -29,21 +34,21 @@ jwt:
 # In production, override via environment variables.
 pricing:
   size-rates:
-    SMALL: ${PRICING_SIZE_SMALL:5.00}
-    MEDIUM: ${PRICING_SIZE_MEDIUM:10.00}
-    LARGE: ${PRICING_SIZE_LARGE:20.00}
-    EXTRA_LARGE: ${PRICING_SIZE_EXTRA_LARGE:35.00}
-  weight-rate-per-kg: ${PRICING_WEIGHT_PER_KG:2.50}
+    SMALL: ${PRICING_SIZE_SMALL:50.00}
+    MEDIUM: ${PRICING_SIZE_MEDIUM:100.00}
+    LARGE: ${PRICING_SIZE_LARGE:200.00}
+    EXTRA_LARGE: ${PRICING_SIZE_EXTRA_LARGE:350.00}
+  weight-rate-per-kg: ${PRICING_WEIGHT_PER_KG:25.00}
   delivery-speed-multipliers:
     STANDARD: ${PRICING_SPEED_STANDARD:1.00}
     EXPRESS: ${PRICING_SPEED_EXPRESS:1.50}
   packaging-rates:
     STANDARD: ${PRICING_PACKAGING_STANDARD:0.00}
-    CUSTOM: ${PRICING_PACKAGING_CUSTOM:5.00}
-    ECO_FRIENDLY: ${PRICING_PACKAGING_ECO_FRIENDLY:3.00}
-    FRAGILE: ${PRICING_PACKAGING_FRAGILE:8.00}
+    CUSTOM: ${PRICING_PACKAGING_CUSTOM:50.00}
+    ECO_FRIENDLY: ${PRICING_PACKAGING_ECO_FRIENDLY:30.00}
+    FRAGILE: ${PRICING_PACKAGING_FRAGILE:80.00}
   insurance-rate-percentage: ${PRICING_INSURANCE_PERCENTAGE:5.00}
-  tracking-flat-rate: ${PRICING_TRACKING_FLAT:2.00}
+  tracking-flat-rate: ${PRICING_TRACKING_FLAT:20.00}
 
 eureka:
   client:

@@ -1,23 +1,23 @@
 .tracking-officer-container {
-  padding-top: var(--space-6);
-  padding-bottom: var(--space-12);
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
 }
 
 .search-card {
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  padding: 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
 }
 
 .search-title {
-  font-size: var(--font-md);
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .search-grid {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
-  gap: var(--space-4);
+  gap: 1rem;
   align-items: flex-end;
 }
 
@@ -29,24 +29,25 @@
 
 .search-buttons {
   display: flex;
-  gap: var(--space-2);
+  gap: 0.5rem;
 }
 
 .table-card {
   padding: 0;
   overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
 }
 
 .table-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-5) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .mr-2 {
-  margin-right: var(--space-2);
+  margin-right: 0.5rem;
 }
+

@@ -12,23 +12,28 @@ public class CustomerCreateDto {
 
     @NotBlank(message = "Customer name is required")
     @Size(max = 50, message = "Customer name must not exceed 50 characters")
+    @Pattern(regexp = "^[a-zA-Z\\s]+$", message = "Name must contain only letters and spaces")
     private String customerName;
 
     @NotBlank(message = "Email is required")
-    @Email(message = "Please provide a valid email address")
+    @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", message = "Please provide a valid email address with a proper domain")
     private String email;
 
     @NotBlank(message = "Country code is required")
     private String countryCode;
 
     @NotBlank(message = "Mobile number is required")
-    @Pattern(regexp = "^[0-9]{10}$", message = "Mobile number must be 10 digits")
+    @Pattern(regexp = "^(?!([0-9])\\1{9})[6-9][0-9]{9}$", message = "Enter a valid 10-digit Indian mobile number")
     private String mobileNumber;
 
     @NotBlank(message = "Address is required")
+    @Pattern(regexp = ".*[a-zA-Z].*", message = "Address must contain letters")
     private String address;
 
+    @Pattern(regexp = "^(?!([0-9])\\1{5})[1-9][0-9]{5}$", message = "PIN code must be exactly 6 digits, start with 1-9, and not be repetitive")
     private String zipCode;
+    
+    @Pattern(regexp = "^(?!([0-9])\\1{5})[1-9][0-9]{5}$", message = "PIN code must be exactly 6 digits, start with 1-9, and not be repetitive")
     private String postalCode;
 
     private CustomerPreferenceDto preferences;

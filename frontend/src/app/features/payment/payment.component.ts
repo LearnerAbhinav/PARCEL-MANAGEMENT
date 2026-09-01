@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { PaymentService } from '../../core/services/payment.service';
+import { BookingService } from '../../core/services/booking.service';
 import { PaymentMode } from '../../core/constants/enums';
 import { CustomValidators } from '../../core/validators/custom-validators';
 
@@ -14,11 +16,14 @@ import { CustomValidators } from '../../core/validators/custom-validators';
   templateUrl: './payment.component.html',
   styleUrls: ['./payment.component.css']
 })
-export class PaymentComponent implements OnInit {
+export class PaymentComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
   bookingId = '';
   billAmount = 0.00;
   selectedMode: PaymentMode = PaymentMode.CREDIT;
   isCardEntryStep = false;
+  isLoadingAmount = false;
 
   paymentForm!: FormGroup;
   isLoading = false;
@@ -34,27 +39,54 @@ export class PaymentComponent implements OnInit {
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private bookingService: BookingService
   ) {}
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['bookingId']) {
         this.bookingId = params['bookingId'];
-      }
-      if (params['amount']) {
-        this.billAmount = parseFloat(params['amount']) || 0.00;
+        // SECURITY: Fetch the actual amount from the server instead of trusting URL params
+        this.fetchBookingAmount(this.bookingId);
       }
     });
 
     this.initPaymentForm();
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Fetches the actual booking amount from the backend to prevent URL tampering.
+   * The amount query param is ignored for security; only the server-side amount is used.
+   */
+  private fetchBookingAmount(bookingId: string): void {
+    this.isLoadingAmount = true;
+    this.bookingService.getBooking(bookingId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res) => {
+        this.isLoadingAmount = false;
+        if (res.success && res.data && res.data.priceBreakdown) {
+          this.billAmount = res.data.priceBreakdown.totalCost;
+        } else {
+          this.errorMessage = 'Could not retrieve booking details. Please try again.';
+        }
+      },
+      error: (err) => {
+        this.isLoadingAmount = false;
+        this.errorMessage = err.error?.message || 'Failed to load booking amount. Please go back and try again.';
+      }
+    });
+  }
+
   private initPaymentForm(): void {
     this.paymentForm = this.fb.group({
       paymentMode: [PaymentMode.CREDIT, [Validators.required]],
       cardNumber: ['', [Validators.required, CustomValidators.cardNumber()]],
-      cardHolderName: ['', [Validators.required, CustomValidators.maxLength(100)]],
+      cardHolderName: ['', [Validators.required, CustomValidators.maxLength(100), Validators.pattern(/^[a-zA-Z\s]+$/)]],
       expiryDate: ['', [Validators.required, CustomValidators.expiryDate()]],
       cvv: ['', [Validators.required, CustomValidators.cvv()]]
     });
@@ -70,6 +102,13 @@ export class PaymentComponent implements OnInit {
     this.router.navigate(['/customer/booking']);
   }
 
+  onNumberInput(event: any, controlName: string): void {
+    const input = event.target;
+    const sanitized = input.value.replace(/[^0-9]/g, '');
+    this.paymentForm.get(controlName)?.setValue(sanitized, { emitEvent: false });
+    input.value = sanitized;
+  }
+
   onBackToModeSelect(): void {
     this.isCardEntryStep = false;
   }
@@ -78,6 +117,11 @@ export class PaymentComponent implements OnInit {
     if (this.paymentForm.invalid) {
       this.paymentForm.markAllAsTouched();
       this.errorMessage = 'Please provide valid card details (16-digit card, valid MM/YY expiry, 3-digit CVV).';
+      return;
+    }
+
+    if (this.billAmount <= 0) {
+      this.errorMessage = 'Invalid billing amount. Please go back and rebook.';
       return;
     }
 
@@ -96,7 +140,7 @@ export class PaymentComponent implements OnInit {
       idempotencyKey: 'pay_' + this.bookingId + '_' + Date.now()
     };
 
-    this.paymentService.processPayment(request).subscribe({
+    this.paymentService.processPayment(request).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success) {

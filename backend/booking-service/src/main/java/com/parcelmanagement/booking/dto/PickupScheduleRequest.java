@@ -3,6 +3,7 @@ package com.parcelmanagement.booking.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.FutureOrPresent;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -13,6 +14,7 @@ public class PickupScheduleRequest {
     private String bookingId;
 
     @NotNull(message = "Scheduled date is required")
+    @FutureOrPresent(message = "Scheduled date cannot be in the past")
     private LocalDate scheduledDate;
 
     @NotNull(message = "Scheduled time is required")

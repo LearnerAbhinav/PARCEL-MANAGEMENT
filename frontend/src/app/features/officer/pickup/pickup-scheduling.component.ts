@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { BookingService } from '../../../core/services/booking.service';
 import { BookingResponse, PickupScheduleResponse } from '../../../core/models/booking.model';
+import { CustomValidators } from '../../../core/validators/custom-validators';
 
 @Component({
   selector: 'app-pickup-scheduling',
@@ -13,7 +15,9 @@ import { BookingResponse, PickupScheduleResponse } from '../../../core/models/bo
   templateUrl: './pickup-scheduling.component.html',
   styleUrls: ['./pickup-scheduling.component.css']
 })
-export class PickupSchedulingComponent implements OnInit {
+export class PickupSchedulingComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
   searchForm!: FormGroup;
   scheduleForm!: FormGroup;
 
@@ -24,11 +28,16 @@ export class PickupSchedulingComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
 
+  // Today's date for min attribute binding
+  todayDate: string;
+
   constructor(
     private fb: FormBuilder,
     private bookingService: BookingService,
     private route: ActivatedRoute
-  ) {}
+  ) {
+    this.todayDate = new Date().toISOString().split('T')[0];
+  }
 
   ngOnInit(): void {
     this.searchForm = this.fb.group({
@@ -36,16 +45,21 @@ export class PickupSchedulingComponent implements OnInit {
     });
 
     this.scheduleForm = this.fb.group({
-      scheduledDate: ['', [Validators.required]],
+      scheduledDate: ['', [Validators.required, CustomValidators.futureDate()]],
       scheduledTime: ['', [Validators.required]]
     });
 
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['bookingId']) {
         this.searchForm.patchValue({ bookingId: params['bookingId'] });
         this.onSearch();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onSearch(): void {
@@ -59,7 +73,7 @@ export class PickupSchedulingComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.bookingService.getBooking(bookingId).subscribe({
+    this.bookingService.getBooking(bookingId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {
@@ -76,7 +90,7 @@ export class PickupSchedulingComponent implements OnInit {
   }
 
   private checkExistingSchedule(bookingId: string): void {
-    this.bookingService.getPickupSchedule(bookingId).subscribe({
+    this.bookingService.getPickupSchedule(bookingId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         if (res.success && res.data) {
           this.existingSchedule = res.data;
@@ -95,7 +109,7 @@ export class PickupSchedulingComponent implements OnInit {
   onSaveSchedule(): void {
     if (this.scheduleForm.invalid || !this.bookingDetails) {
       this.scheduleForm.markAllAsTouched();
-      this.errorMessage = 'Please provide a valid pickup date and time.';
+      this.errorMessage = 'Please provide a valid pickup date (today or later) and time.';
       return;
     }
 
@@ -108,7 +122,7 @@ export class PickupSchedulingComponent implements OnInit {
       bookingId: this.bookingDetails.bookingId,
       scheduledDate: formVal.scheduledDate,
       scheduledTime: formVal.scheduledTime
-    }).subscribe({
+    }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.isSaving = false;
         if (res.success && res.data) {

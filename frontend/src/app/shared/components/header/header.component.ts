@@ -14,6 +14,7 @@ import { Role } from '../../../core/constants/enums';
 export class HeaderComponent {
 
   Role = Role;
+  isSidebarOpen = false;
 
   constructor(
     public authService: AuthService,
@@ -22,6 +23,14 @@ export class HeaderComponent {
 
   onLogout(): void {
     this.authService.logout();
+  }
+
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  closeSidebar(): void {
+    this.isSidebarOpen = false;
   }
 
   isCustomer(): boolean {

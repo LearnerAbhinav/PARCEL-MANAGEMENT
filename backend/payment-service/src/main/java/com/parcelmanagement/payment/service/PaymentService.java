@@ -9,7 +9,7 @@ public interface PaymentService {
      * Process a mock payment (US-8 — Customer only).
      * Returns "Payment Successful" message with Booking ID.
      */
-    PaymentResponse processPayment(PaymentRequest request, String userId);
+    PaymentResponse processPayment(PaymentRequest request, String userId, String authorizationHeader);
 
     /**
      * Get payment details by Booking ID.

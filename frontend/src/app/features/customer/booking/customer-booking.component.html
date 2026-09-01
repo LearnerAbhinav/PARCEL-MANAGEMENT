@@ -79,21 +79,27 @@
             
             <div class="form-group">
               <label class="form-label">Receiver Name <span class="required">*</span></label>
-              <input type="text" formControlName="receiverName" class="form-control" [class.is-invalid]="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.invalid" />
-              <div *ngIf="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.errors" class="invalid-feedback">Required</div>
+              <input type="text" formControlName="receiverName" class="form-control" maxlength="100" [class.is-invalid]="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.invalid" />
+              <div *ngIf="bookingForm.get('receiverName')?.touched && bookingForm.get('receiverName')?.errors" class="invalid-feedback">Required (max 100 chars)</div>
             </div>
             <div class="form-group">
               <label class="form-label">Receiver Contact <span class="required">*</span></label>
-              <input type="text" formControlName="receiverContactDetails" class="form-control" placeholder="10 digits" [class.is-invalid]="bookingForm.get('receiverContactDetails')?.touched && bookingForm.get('receiverContactDetails')?.invalid" />
+              <input type="text" formControlName="receiverContactDetails" class="form-control" placeholder="10 digits" maxlength="10" (input)="onNumberInput($event, 'receiverContactDetails')" [class.is-invalid]="bookingForm.get('receiverContactDetails')?.touched && bookingForm.get('receiverContactDetails')?.invalid" />
+              <div *ngIf="bookingForm.get('receiverContactDetails')?.touched && bookingForm.get('receiverContactDetails')?.errors" class="invalid-feedback">Valid 10-digit mobile number required</div>
             </div>
             <div class="form-row" style="margin-bottom: 0;">
               <div class="form-group flex-2">
                 <label class="form-label">Delivery Address <span class="required">*</span></label>
-                <input type="text" formControlName="receiverAddress" class="form-control" [class.is-invalid]="bookingForm.get('receiverAddress')?.touched && bookingForm.get('receiverAddress')?.invalid" />
+                <input type="text" formControlName="receiverAddress" class="form-control" maxlength="200" [class.is-invalid]="bookingForm.get('receiverAddress')?.touched && bookingForm.get('receiverAddress')?.invalid" />
+                <div *ngIf="bookingForm.get('receiverAddress')?.touched && bookingForm.get('receiverAddress')?.errors" class="invalid-feedback">Required (max 200 chars)</div>
               </div>
               <div class="form-group flex-1">
                 <label class="form-label">PIN Code <span class="required">*</span></label>
-                <input type="text" formControlName="receiverPinCode" class="form-control" [class.is-invalid]="bookingForm.get('receiverPinCode')?.touched && bookingForm.get('receiverPinCode')?.invalid" />
+                <input type="text" formControlName="receiverPinCode" class="form-control" maxlength="6" (input)="onNumberInput($event, 'receiverPinCode')" [class.is-invalid]="bookingForm.get('receiverPinCode')?.touched && bookingForm.get('receiverPinCode')?.invalid" />
+                <div *ngIf="bookingForm.get('receiverPinCode')?.touched && bookingForm.get('receiverPinCode')?.errors" class="invalid-feedback">
+                  <span *ngIf="bookingForm.get('receiverPinCode')?.errors?.['required']">PIN code is required</span>
+                  <span *ngIf="bookingForm.get('receiverPinCode')?.errors?.['invalidPin']">{{ bookingForm.get('receiverPinCode')?.errors?.['invalidPin'] }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -115,13 +121,20 @@
             </div>
             <div class="form-group">
               <label class="form-label">Weight (kg) <span class="required">*</span></label>
-              <input type="number" step="0.1" formControlName="parcelWeight" class="form-control" [class.is-invalid]="bookingForm.get('parcelWeight')?.touched && bookingForm.get('parcelWeight')?.invalid" />
+              <input type="number" step="0.1" min="0.1" max="500" formControlName="parcelWeight" class="form-control" [class.is-invalid]="bookingForm.get('parcelWeight')?.touched && bookingForm.get('parcelWeight')?.invalid" />
+              <div *ngIf="bookingForm.get('parcelWeight')?.touched && bookingForm.get('parcelWeight')?.errors" class="invalid-feedback">
+                <span *ngIf="bookingForm.get('parcelWeight')?.errors?.['positiveWeight']">Weight must be greater than 0 kg</span>
+                <span *ngIf="bookingForm.get('parcelWeight')?.errors?.['max']">Weight cannot exceed 500 kg</span>
+              </div>
             </div>
           </div>
           <div class="wizard-col">
             <div class="form-group">
               <label class="form-label">Contents Description (Optional)</label>
-              <textarea formControlName="contentsDescription" class="form-control" rows="4" placeholder="Briefly describe the contents..."></textarea>
+              <textarea formControlName="contentsDescription" class="form-control" rows="4" placeholder="Briefly describe the contents..." maxlength="500"></textarea>
+              <div class="text-sm text-muted mt-2" *ngIf="bookingForm.get('contentsDescription')?.value">
+                {{ bookingForm.get('contentsDescription')?.value?.length || 0 }}/500 characters
+              </div>
             </div>
           </div>
         </div>
@@ -146,6 +159,18 @@
                 <option *ngFor="let pkg of packagingPreferences" [value]="pkg">{{ pkg }}</option>
               </select>
             </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Pickup Date</label>
+              <input type="date" formControlName="pickupDate" class="form-control" [min]="todayDate" [class.is-invalid]="bookingForm.get('pickupDate')?.touched && bookingForm.get('pickupDate')?.invalid" />
+              <div *ngIf="bookingForm.get('pickupDate')?.touched && bookingForm.get('pickupDate')?.errors" class="invalid-feedback">
+                <span *ngIf="bookingForm.get('pickupDate')?.errors?.['pastDate']">Pickup date cannot be in the past</span>
+                <span *ngIf="bookingForm.get('pickupDate')?.errors?.['tooFarFuture']">Date cannot be more than 1 year in the future</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Pickup Time</label>
+              <input type="time" formControlName="pickupTime" class="form-control" />
+            </div>
           </div>
           <div class="wizard-col">
             <div class="form-group">
@@ -157,9 +182,21 @@
                 </label>
                 <label class="checkbox-label mt-2">
                   <input type="checkbox" formControlName="trackingOptedIn" />
-                  <span class="checkbox-text">Priority Real-time Tracking (+$2.00)</span>
+                  <span class="checkbox-text">Priority Real-time Tracking (+₹2.00)</span>
                 </label>
               </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Dropoff Date</label>
+              <input type="date" formControlName="dropoffDate" class="form-control" [min]="todayDate" [class.is-invalid]="bookingForm.get('dropoffDate')?.touched && bookingForm.get('dropoffDate')?.invalid" />
+              <div *ngIf="bookingForm.get('dropoffDate')?.touched && bookingForm.get('dropoffDate')?.errors" class="invalid-feedback">
+                <span *ngIf="bookingForm.get('dropoffDate')?.errors?.['pastDate']">Dropoff date cannot be in the past</span>
+                <span *ngIf="bookingForm.get('dropoffDate')?.errors?.['tooFarFuture']">Date cannot be more than 1 year in the future</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Dropoff Time</label>
+              <input type="time" formControlName="dropoffTime" class="form-control" />
             </div>
           </div>
         </div>
@@ -205,30 +242,30 @@
             <div *ngIf="!isCalculating && priceBreakdown" class="cost-breakdown">
               <div class="cost-row">
                 <span>Base Cost (Size/Weight)</span>
-                <span>${{ priceBreakdown.baseCost.toFixed(2) }}</span>
+                <span>₹{{ priceBreakdown.baseCost.toFixed(2) }}</span>
               </div>
               <div class="cost-row">
                 <span>Shipping Speed</span>
-                <span>${{ priceBreakdown.shippingCost.toFixed(2) }}</span>
+                <span>₹{{ priceBreakdown.shippingCost.toFixed(2) }}</span>
               </div>
               <div class="cost-row">
                 <span>Packaging Option</span>
-                <span>${{ priceBreakdown.packagingCost.toFixed(2) }}</span>
+                <span>₹{{ priceBreakdown.packagingCost.toFixed(2) }}</span>
               </div>
               <div class="cost-row text-success" *ngIf="priceBreakdown.insuranceCost > 0">
                 <span>Insurance</span>
-                <span>+ ${{ priceBreakdown.insuranceCost.toFixed(2) }}</span>
+                <span>+ ₹{{ priceBreakdown.insuranceCost.toFixed(2) }}</span>
               </div>
               <div class="cost-row text-success" *ngIf="priceBreakdown.trackingCost > 0">
                 <span>Priority Tracking</span>
-                <span>+ ${{ priceBreakdown.trackingCost.toFixed(2) }}</span>
+                <span>+ ₹{{ priceBreakdown.trackingCost.toFixed(2) }}</span>
               </div>
               
               <div class="cost-divider"></div>
               
               <div class="cost-total">
                 <span>Total Payable</span>
-                <span class="amount">${{ priceBreakdown.totalCost.toFixed(2) }}</span>
+                <span class="amount">₹{{ priceBreakdown.totalCost.toFixed(2) }}</span>
               </div>
             </div>
           </div>
@@ -253,3 +290,4 @@
     </form>
   </div>
 </main>
+

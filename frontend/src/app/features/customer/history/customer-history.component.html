@@ -1,4 +1,4 @@
-<app-header></app-header>
+﻿<app-header></app-header>
 
 <main class="page-main">
   <div class="container history-container">
@@ -61,7 +61,7 @@
               <td>{{ item.bookingDate | date:'mediumDate' }}</td>
               <td>{{ item.receiverName }}</td>
               <td class="address-cell">{{ item.deliveredAddress }}</td>
-              <td class="amount-cell">${{ item.amount.toFixed(2) }}</td>
+              <td class="amount-cell">₹{{ item.amount.toFixed(2) }}</td>
               <td>
                 <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">{{ item.status }}</span>
               </td>
@@ -104,3 +104,4 @@
     </div>
   </div>
 </main>
+

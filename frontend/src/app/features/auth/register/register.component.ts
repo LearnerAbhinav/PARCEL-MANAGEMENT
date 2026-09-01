@@ -22,12 +22,7 @@ export class RegisterComponent implements OnInit {
   registeredUserId = '';
 
   countryCodes = [
-    { code: '+91', label: '+91 (India)' },
-    { code: '+1', label: '+1 (US/Canada)' },
-    { code: '+44', label: '+44 (UK)' },
-    { code: '+61', label: '+61 (Australia)' },
-    { code: '+65', label: '+65 (Singapore)' },
-    { code: '+971', label: '+971 (UAE)' }
+    { code: '+91', label: '+91 (India)' }
   ];
 
   constructor(
@@ -43,13 +38,13 @@ export class RegisterComponent implements OnInit {
   initForm(): void {
     this.registerForm = this.fb.group({
       // 1. Personal Information (US-3)
-      customerName: ['', [Validators.required, Validators.maxLength(50)]],
-      email: ['', [Validators.required, Validators.email]],
+      customerName: ['', [Validators.required, Validators.maxLength(50), CustomValidators.alphabeticName()]],
+      email: ['', [Validators.required, CustomValidators.email()]],
       countryCode: ['+91', [Validators.required]],
       mobileNumber: ['', [Validators.required, CustomValidators.mobileNumber()]],
-      address: ['', [Validators.required]],
-      zipCode: ['', [Validators.required]],
-      postalCode: ['', [Validators.required]],
+      address: ['', [Validators.required, CustomValidators.validAddress()]],
+      zipCode: ['', [Validators.required, CustomValidators.pinCode()]],
+      postalCode: ['', [Validators.required, CustomValidators.pinCode()]],
 
       // 2. Username and Password (US-3)
       userId: ['', [Validators.required, CustomValidators.userId()]],
@@ -127,5 +122,12 @@ export class RegisterComponent implements OnInit {
 
   get pref() {
     return (this.registerForm.get('preferences') as FormGroup).controls;
+  }
+
+  onNumberInput(event: any, controlName: string): void {
+    const input = event.target;
+    const sanitized = input.value.replace(/[^0-9]/g, '');
+    this.registerForm.get(controlName)?.setValue(sanitized, { emitEvent: false });
+    input.value = sanitized;
   }
 }

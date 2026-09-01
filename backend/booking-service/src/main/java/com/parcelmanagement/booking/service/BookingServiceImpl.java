@@ -14,7 +14,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -42,6 +41,12 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingResponse createBooking(BookingRequest request, String userId, String role, String authorizationHeader) {
+        if (request.getPickupDate() != null && request.getDropoffDate() != null) {
+            if (request.getDropoffDate().isBefore(request.getPickupDate())) {
+                throw new BadRequestException("Dropoff date cannot be earlier than pickup date.");
+            }
+        }
+
         // Generate unique 12-digit booking ID
         String bookingId = generateUniqueBookingId();
 

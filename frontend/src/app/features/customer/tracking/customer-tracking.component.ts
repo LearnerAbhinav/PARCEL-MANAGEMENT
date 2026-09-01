@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { TrackingService } from '../../../core/services/tracking.service';
 import { TrackingResponse } from '../../../core/models/tracking.model';
@@ -14,7 +15,9 @@ import { TrackingStatus } from '../../../core/constants/enums';
   templateUrl: './customer-tracking.component.html',
   styleUrls: ['./customer-tracking.component.css']
 })
-export class CustomerTrackingComponent implements OnInit {
+export class CustomerTrackingComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
   bookingId: string = '';
   trackingData: TrackingResponse | null = null;
   isLoading = false;
@@ -34,12 +37,17 @@ export class CustomerTrackingComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['bookingId']) {
         this.bookingId = params['bookingId'];
         this.onSearch();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onSearch(): void {
@@ -54,7 +62,7 @@ export class CustomerTrackingComponent implements OnInit {
     this.hasSearched = true;
     this.trackingData = null;
 
-    this.trackingService.getTrackingStatus(trimmed).subscribe({
+    this.trackingService.getTrackingStatus(trimmed).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {

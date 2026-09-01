@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, isDevMode } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { CustomValidators } from '../../../core/validators/custom-validators';
 import { Role } from '../../../core/constants/enums';
@@ -13,12 +14,16 @@ import { Role } from '../../../core/constants/enums';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
 
   loginForm!: FormGroup;
   isLoading = false;
   errorMessage = '';
   sessionExpired = false;
+
+  // Only show demo buttons in development mode
+  isDevMode = isDevMode();
 
   constructor(
     private fb: FormBuilder,
@@ -33,13 +38,18 @@ export class LoginComponent implements OnInit {
       this.redirectByRole(this.authService.getRole());
     }
 
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['sessionExpired']) {
         this.sessionExpired = true;
       }
     });
 
     this.initForm();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   initForm(): void {
@@ -49,8 +59,9 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // Quick fill for testing
+  // Quick fill for testing — only available in development mode
   fillDemoCustomer(): void {
+    if (!this.isDevMode) return;
     this.loginForm.patchValue({
       userId: 'customer1',
       password: 'Password@123'
@@ -59,6 +70,7 @@ export class LoginComponent implements OnInit {
   }
 
   fillDemoOfficer(): void {
+    if (!this.isDevMode) return;
     this.loginForm.patchValue({
       userId: 'officer1',
       password: 'Password@123'
@@ -78,7 +90,7 @@ export class LoginComponent implements OnInit {
     this.isLoading = true;
     const { userId, password } = this.loginForm.value;
 
-    this.authService.login({ userId, password }).subscribe({
+    this.authService.login({ userId, password }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response) => {
         this.isLoading = false;
         if (response.success && response.data) {

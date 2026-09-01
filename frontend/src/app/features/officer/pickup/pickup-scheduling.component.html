@@ -77,10 +77,12 @@
               type="date"
               formControlName="scheduledDate"
               class="form-input"
+              [min]="todayDate"
               id="pickup-date-input"
             />
             <div *ngIf="scheduleForm.get('scheduledDate')?.touched && scheduleForm.get('scheduledDate')?.errors" class="form-error">
-              Pickup date is required.
+              <span *ngIf="scheduleForm.get('scheduledDate')?.errors?.['required']">Pickup date is required.</span>
+              <span *ngIf="scheduleForm.get('scheduledDate')?.errors?.['pastDate']">Pickup date cannot be in the past.</span>
             </div>
           </div>
 

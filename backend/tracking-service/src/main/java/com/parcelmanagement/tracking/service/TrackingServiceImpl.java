@@ -23,15 +23,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.parcelmanagement.tracking.client.BookingServiceClient;
+
 @Service
 public class TrackingServiceImpl implements TrackingService {
 
     private static final Logger log = LoggerFactory.getLogger(TrackingServiceImpl.class);
 
     private final TrackingRecordRepository trackingRecordRepository;
+    private final BookingServiceClient bookingServiceClient;
 
-    public TrackingServiceImpl(TrackingRecordRepository trackingRecordRepository) {
+    public TrackingServiceImpl(TrackingRecordRepository trackingRecordRepository, BookingServiceClient bookingServiceClient) {
         this.trackingRecordRepository = trackingRecordRepository;
+        this.bookingServiceClient = bookingServiceClient;
     }
 
     @Override
@@ -120,7 +124,7 @@ public class TrackingServiceImpl implements TrackingService {
 
     @Override
     @Transactional
-    public TrackingResponse updateDeliveryStatus(String bookingId, StatusUpdateRequest request, String officerUserId, String officerRole) {
+    public TrackingResponse updateDeliveryStatus(String bookingId, StatusUpdateRequest request, String officerUserId, String officerRole, String authorization) {
         TrackingRecord record = trackingRecordRepository.findByBookingId(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cannot update status: No tracking record exists for booking ID: " + bookingId));
 
@@ -149,6 +153,11 @@ public class TrackingServiceImpl implements TrackingService {
         TrackingRecord saved = trackingRecordRepository.save(record);
         log.info("Delivery status updated for booking {}: {} -> {} by {} ({})",
                 bookingId, currentStatus, newStatus, officerUserId, officerRole);
+
+        // Sync status to booking-service
+        if (authorization != null) {
+            bookingServiceClient.updateBookingStatus(bookingId, newStatus.name(), authorization);
+        }
 
         return mapToResponse(saved);
     }

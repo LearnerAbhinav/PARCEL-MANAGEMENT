@@ -23,11 +23,12 @@ public class PaymentRequest {
     private PaymentMode paymentMode;
 
     @NotBlank(message = "Card number is required")
-    @Pattern(regexp = "\\d{16}", message = "Card number must be exactly 16 digits")
+    @Pattern(regexp = "^(?!([0-9])\\1{15})[0-9]{16}$", message = "Card number must be exactly 16 digits and not fake")
     private String cardNumber;
 
     @NotBlank(message = "Card holder name is required")
     @Size(max = 100, message = "Card holder name cannot exceed 100 characters")
+    @Pattern(regexp = "^[a-zA-Z\\s]+$", message = "Card holder name must contain only letters and spaces")
     private String cardHolderName;
 
     @NotBlank(message = "Expiry date is required")

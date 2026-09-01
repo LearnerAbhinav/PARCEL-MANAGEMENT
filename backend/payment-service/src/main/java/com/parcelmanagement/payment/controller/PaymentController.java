@@ -33,10 +33,11 @@ public class PaymentController {
                              "and 3-digit CVV. CVV is NEVER stored. Returns 'Payment Successful' with Booking ID.")
     public ResponseEntity<ApiResponse<PaymentResponse>> processPayment(
             @Valid @RequestBody PaymentRequest request,
-            Authentication authentication) {
+            Authentication authentication,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
 
         String userId = authentication.getName();
-        PaymentResponse response = paymentService.processPayment(request, userId);
+        PaymentResponse response = paymentService.processPayment(request, userId, authorization);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Payment Successful", response));

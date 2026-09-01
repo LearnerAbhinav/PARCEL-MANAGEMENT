@@ -56,13 +56,10 @@ public class BookingController {
                description = "Officer/internal sync when tracking status changes.")
     public ResponseEntity<ApiResponse<BookingResponse>> updateBookingStatus(
             @PathVariable String bookingId,
-            @RequestBody java.util.Map<String, String> body,
+            @Valid @RequestBody StatusUpdateDto body,
             Authentication authentication) {
 
-        String status = body != null ? body.get("status") : null;
-        if (status == null || status.isBlank()) {
-            throw new IllegalArgumentException("status is required");
-        }
+        String status = body.getStatus();
         BookingResponse response = bookingService.updateStatus(bookingId, status, authentication.getName());
         return ResponseEntity.ok(ApiResponse.success("Booking status updated", response));
     }

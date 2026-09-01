@@ -1,4 +1,4 @@
-<app-header class="no-print"></app-header>
+﻿<app-header class="no-print"></app-header>
 
 <main class="page-main">
   <div class="container invoice-container">
@@ -122,7 +122,7 @@
           </div>
           <div class="total-row mt-3">
             <span class="total-label">Parcel Service Cost:</span>
-            <span class="total-val">${{ invoice.parcelServiceCost.toFixed(2) }}</span>
+            <span class="total-val">₹{{ invoice.parcelServiceCost.toFixed(2) }}</span>
           </div>
         </div>
       </div>
@@ -134,3 +134,4 @@
     </div>
   </div>
 </main>
+

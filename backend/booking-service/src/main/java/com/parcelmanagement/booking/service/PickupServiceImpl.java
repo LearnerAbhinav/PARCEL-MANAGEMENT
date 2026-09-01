@@ -2,7 +2,6 @@ package com.parcelmanagement.booking.service;
 
 import com.parcelmanagement.booking.dto.PickupScheduleRequest;
 import com.parcelmanagement.booking.dto.PickupScheduleResponse;
-import com.parcelmanagement.booking.exception.BadRequestException;
 import com.parcelmanagement.booking.exception.ResourceNotFoundException;
 import com.parcelmanagement.booking.model.PickupSchedule;
 import com.parcelmanagement.booking.repository.BookingRepository;

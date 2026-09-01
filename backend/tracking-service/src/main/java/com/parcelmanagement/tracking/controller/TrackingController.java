@@ -91,12 +91,13 @@ public class TrackingController {
     public ResponseEntity<ApiResponse<TrackingResponse>> updateDeliveryStatus(
             @PathVariable String bookingId,
             @Valid @RequestBody StatusUpdateRequest request,
-            Authentication authentication) {
+            Authentication authentication,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
 
         String officerUserId = authentication.getName();
         String officerRole = extractRole(authentication);
 
-        TrackingResponse response = trackingService.updateDeliveryStatus(bookingId, request, officerUserId, officerRole);
+        TrackingResponse response = trackingService.updateDeliveryStatus(bookingId, request, officerUserId, officerRole, authorization);
         return ResponseEntity.ok(ApiResponse.success("Delivery status updated successfully", response));
     }
 

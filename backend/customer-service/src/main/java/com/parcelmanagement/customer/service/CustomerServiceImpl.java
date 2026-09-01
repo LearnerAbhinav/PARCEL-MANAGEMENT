@@ -6,7 +6,6 @@ import com.parcelmanagement.customer.dto.CustomerProfileDto;
 import com.parcelmanagement.customer.exception.ResourceNotFoundException;
 import com.parcelmanagement.customer.model.Customer;
 import com.parcelmanagement.customer.model.CustomerPreference;
-import com.parcelmanagement.customer.repository.CustomerPreferenceRepository;
 import com.parcelmanagement.customer.repository.CustomerRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,12 +18,9 @@ public class CustomerServiceImpl implements CustomerService {
     private static final Logger log = LoggerFactory.getLogger(CustomerServiceImpl.class);
 
     private final CustomerRepository customerRepository;
-    private final CustomerPreferenceRepository preferenceRepository;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository,
-                               CustomerPreferenceRepository preferenceRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository) {
         this.customerRepository = customerRepository;
-        this.preferenceRepository = preferenceRepository;
     }
 
     @Override

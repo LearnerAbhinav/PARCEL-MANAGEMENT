@@ -11,6 +11,7 @@
   display: flex;
   flex-direction: column;
   z-index: 1000;
+  transition: transform 0.3s ease;
 }
 
 .sidebar-brand {
@@ -31,6 +32,7 @@
   justify-content: center;
   margin-right: 0.75rem;
   color: white;
+  flex-shrink: 0;
 }
 .brand-icon svg { width: 1.25rem; height: 1.25rem; }
 
@@ -41,8 +43,25 @@
   letter-spacing: -0.025em;
 }
 
+/* Sidebar close button — hidden on desktop */
+.sidebar-close-btn {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s;
+}
+.sidebar-close-btn:hover { color: white; }
+.sidebar-close-btn svg { width: 1.25rem; height: 1.25rem; }
+
 .sidebar-nav-section {
   padding: 1.5rem 1rem;
+  overflow-y: auto;
+  flex: 1;
 }
 
 .nav-label {
@@ -89,6 +108,7 @@
   height: 1.125rem;
   margin-right: 0.75rem;
   opacity: 0.7;
+  flex-shrink: 0;
 }
 
 .nav-item.active .nav-icon { opacity: 1; }
@@ -107,6 +127,7 @@
   align-items: center;
   padding: 0 2rem;
   z-index: 900;
+  transition: left 0.3s ease;
 }
 
 .header-user {
@@ -129,6 +150,7 @@
   align-items: center;
   justify-content: center;
   font-size: 0.875rem;
+  flex-shrink: 0;
 }
 .bg-primary-soft { background: var(--primary-light); }
 
@@ -138,7 +160,80 @@
   background: var(--border);
 }
 
+/* Hamburger Menu Button — hidden on desktop */
+.hamburger-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+  margin-right: 0.5rem;
+  transition: background-color 0.15s;
+}
+.hamburger-btn:hover { background: var(--secondary-light); }
+.hamburger-btn svg { width: 1.5rem; height: 1.5rem; }
+
+/* Backdrop — hidden on desktop */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
 /* Global adjust for main content when sidebar is present */
 :host {
   display: block;
+}
+
+/* ═══════════════════════════════════════════════════
+   MOBILE RESPONSIVE BREAKPOINT (≤768px)
+   ═══════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Sidebar: hidden off-screen by default, slide in when open */
+  .app-sidebar {
+    transform: translateX(-100%);
+  }
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* Close button visible on mobile */
+  .sidebar-close-btn {
+    display: flex;
+  }
+
+  /* Header: full width on mobile */
+  .app-header {
+    left: 0;
+    padding: 0 1rem;
+  }
+
+  /* Show hamburger button on mobile */
+  .hamburger-btn {
+    display: flex;
+  }
+
+  /* Show backdrop when sidebar is open */
+  .sidebar-backdrop.open {
+    display: block;
+    opacity: 1;
+  }
+
+  /* Hide username text on very small screens */
+  .user-name {
+    display: none;
+  }
+
+  .header-divider {
+    display: none;
+  }
 }

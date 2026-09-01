@@ -16,5 +16,5 @@ public interface TrackingService {
 
     List<TrackingResponse> searchTracking(String bookingId, String customerId);
 
-    TrackingResponse updateDeliveryStatus(String bookingId, StatusUpdateRequest request, String officerUserId, String officerRole);
+    TrackingResponse updateDeliveryStatus(String bookingId, StatusUpdateRequest request, String officerUserId, String officerRole, String authorization);
 }

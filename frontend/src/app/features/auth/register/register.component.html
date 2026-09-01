@@ -89,7 +89,7 @@
               />
               <div class="invalid-feedback" *ngIf="f['email'].touched && f['email'].errors">
                 <span *ngIf="f['email'].errors['required']">Email is required</span>
-                <span *ngIf="f['email'].errors['email']">Please provide a valid email address</span>
+                <span *ngIf="f['email'].errors['invalidEmail']">Please provide a valid email address with a proper domain</span>
               </div>
             </div>
           </div>
@@ -112,6 +112,7 @@
                   [ngClass]="{ 'is-invalid': f['mobileNumber'].touched && f['mobileNumber'].invalid }"
                   placeholder="10-digit mobile number"
                   maxlength="10"
+                  (input)="onNumberInput($event, 'mobileNumber')"
                 />
               </div>
               <div class="invalid-feedback" *ngIf="f['mobileNumber'].touched && f['mobileNumber'].errors">
@@ -152,10 +153,12 @@
                 class="form-control"
                 [ngClass]="{ 'is-invalid': f['zipCode'].touched && f['zipCode'].invalid }"
                 placeholder="ZIP Code"
-                maxlength="10"
+                maxlength="6"
+                (input)="onNumberInput($event, 'zipCode')"
               />
               <div class="invalid-feedback" *ngIf="f['zipCode'].touched && f['zipCode'].errors">
-                <span>ZIP code is required</span>
+                <span *ngIf="f['zipCode'].errors['required']">ZIP code is required</span>
+                <span *ngIf="f['zipCode'].errors['invalidPin']">{{ f['zipCode'].errors['invalidPin'] }}</span>
               </div>
             </div>
 
@@ -171,10 +174,12 @@
                 class="form-control"
                 [ngClass]="{ 'is-invalid': f['postalCode'].touched && f['postalCode'].invalid }"
                 placeholder="Postal Code"
-                maxlength="10"
+                maxlength="6"
+                (input)="onNumberInput($event, 'postalCode')"
               />
               <div class="invalid-feedback" *ngIf="f['postalCode'].touched && f['postalCode'].errors">
-                <span>Postal code is required</span>
+                <span *ngIf="f['postalCode'].errors['required']">Postal code is required</span>
+                <span *ngIf="f['postalCode'].errors['invalidPin']">{{ f['postalCode'].errors['invalidPin'] }}</span>
               </div>
             </div>
           </div>

@@ -31,7 +31,7 @@
       <div *ngIf="!isCardEntryStep && !successMessage" class="payment-step-1 mt-6">
         <div class="bill-summary-box">
           <span class="bill-label">Bill Amount (Non-editable)</span>
-          <span class="bill-amount">${{ billAmount.toFixed(2) }}</span>
+          <span class="bill-amount">₹{{ billAmount.toFixed(2) }}</span>
         </div>
 
         <form [formGroup]="paymentForm" class="mt-6">
@@ -73,7 +73,7 @@
           <h2 class="card-section-title">
             {{ paymentForm.get('paymentMode')?.value === 'CREDIT' ? 'Credit Card' : 'Debit Card' }}
           </h2>
-          <span class="badge badge-primary">Total: ${{ billAmount.toFixed(2) }}</span>
+          <span class="badge badge-primary">Total: ₹{{ billAmount.toFixed(2) }}</span>
         </div>
 
         <form [formGroup]="paymentForm" (ngSubmit)="onMakePayment()" class="card-entry-form mt-4">
@@ -86,6 +86,7 @@
               placeholder="1234567890123456"
               maxlength="16"
               id="card-number-input"
+              (input)="onNumberInput($event, 'cardNumber')"
             />
             <div *ngIf="paymentForm.get('cardNumber')?.touched && paymentForm.get('cardNumber')?.errors" class="form-error">
               Valid 16-digit card number required.
@@ -103,7 +104,8 @@
               id="card-holder-input"
             />
             <div *ngIf="paymentForm.get('cardHolderName')?.touched && paymentForm.get('cardHolderName')?.errors" class="form-error">
-              Card holder name is required.
+              <span *ngIf="paymentForm.get('cardHolderName')?.errors?.['required']">Card holder name is required.</span>
+              <span *ngIf="paymentForm.get('cardHolderName')?.errors?.['pattern']">Name cannot contain numbers or special characters.</span>
             </div>
           </div>
 
@@ -119,7 +121,9 @@
                 id="card-expiry-input"
               />
               <div *ngIf="paymentForm.get('expiryDate')?.touched && paymentForm.get('expiryDate')?.errors" class="form-error">
-                Format MM/YY required.
+                <span *ngIf="paymentForm.get('expiryDate')?.errors?.['required']">Expiry date is required.</span>
+                <span *ngIf="paymentForm.get('expiryDate')?.errors?.['invalidExpiry']">Format MM/YY required.</span>
+                <span *ngIf="paymentForm.get('expiryDate')?.errors?.['expiredCard']">Card has expired. Please use a valid card.</span>
               </div>
             </div>
 
@@ -129,9 +133,10 @@
                 type="password"
                 formControlName="cvv"
                 class="form-input"
-                placeholder="•••"
+                placeholder="***"
                 maxlength="3"
                 id="card-cvv-input"
+                (input)="onNumberInput($event, 'cvv')"
               />
               <div *ngIf="paymentForm.get('cvv')?.touched && paymentForm.get('cvv')?.errors" class="form-error">
                 3-digit CVV required.
@@ -141,7 +146,7 @@
 
           <div class="button-group mt-6">
             <button type="submit" [disabled]="isLoading || paymentForm.invalid" class="btn btn-success btn-lg" id="make-payment-btn">
-              <span *ngIf="!isLoading">Make Payment (${{ billAmount.toFixed(2) }})</span>
+              <span *ngIf="!isLoading">Make Payment (₹{{ billAmount.toFixed(2) }})</span>
               <span *ngIf="isLoading">Processing...</span>
             </button>
             <button type="button" (click)="onBackToModeSelect()" class="btn btn-secondary btn-lg">
@@ -154,3 +159,4 @@
     </div>
   </div>
 </main>
+

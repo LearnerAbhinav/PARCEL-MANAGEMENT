@@ -28,6 +28,7 @@ public class BookingRequest {
 
     @NotNull(message = "Parcel weight is required")
     @DecimalMin(value = "0.01", message = "Parcel weight must be greater than 0")
+    @DecimalMax(value = "500.00", message = "Parcel weight cannot exceed 500 kg")
     private BigDecimal parcelWeight;
 
     private String contentsDescription;
@@ -40,8 +41,11 @@ public class BookingRequest {
     private PackagingPreference packagingPreference;
 
     // --- Date and Time Selection ---
+    @FutureOrPresent(message = "Pickup date cannot be in the past")
     private LocalDate pickupDate;
     private LocalTime pickupTime;
+    
+    @FutureOrPresent(message = "Dropoff date cannot be in the past")
     private LocalDate dropoffDate;
     private LocalTime dropoffTime;
 
@@ -56,13 +60,16 @@ public class BookingRequest {
     public static class SenderDto {
         @NotBlank(message = "Sender name is required")
         @Size(max = 100, message = "Sender name cannot exceed 100 characters")
+        @Pattern(regexp = "^[a-zA-Z\\s]+$", message = "Name must contain only letters and spaces")
         private String name;
 
         @NotBlank(message = "Sender address is required")
+        @Pattern(regexp = ".*[a-zA-Z].*", message = "Address must contain letters")
         private String address;
 
         @NotBlank(message = "Sender contact details are required")
         @Size(max = 50, message = "Sender contact details cannot exceed 50 characters")
+        @Pattern(regexp = "^(?!([0-9])\\1{9})[6-9][0-9]{9}$", message = "Enter a valid 10-digit Indian mobile number")
         private String contactDetails;
 
         public String getName() { return name; }
@@ -76,17 +83,20 @@ public class BookingRequest {
     public static class ReceiverDto {
         @NotBlank(message = "Receiver name is required")
         @Size(max = 100, message = "Receiver name cannot exceed 100 characters")
+        @Pattern(regexp = "^[a-zA-Z\\s]+$", message = "Name must contain only letters and spaces")
         private String name;
 
         @NotBlank(message = "Receiver address is required")
+        @Pattern(regexp = ".*[a-zA-Z].*", message = "Address must contain letters")
         private String address;
 
-        @NotBlank(message = "Receiver pin code is required")
-        @Size(max = 10, message = "Pin code cannot exceed 10 characters")
+        @NotBlank(message = "Receiver PIN code is required")
+        @Pattern(regexp = "^(?!([0-9])\\1{5})[1-9][0-9]{5}$", message = "PIN code must be exactly 6 digits, start with 1-9, and not be repetitive")
         private String pinCode;
 
         @NotBlank(message = "Receiver contact details are required")
         @Size(max = 50, message = "Receiver contact details cannot exceed 50 characters")
+        @Pattern(regexp = "^(?!([0-9])\\1{9})[6-9][0-9]{9}$", message = "Enter a valid 10-digit Indian mobile number")
         private String contactDetails;
 
         public String getName() { return name; }

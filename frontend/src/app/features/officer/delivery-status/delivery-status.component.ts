@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { TrackingService } from '../../../core/services/tracking.service';
 import { TrackingStatus } from '../../../core/constants/enums';
@@ -14,7 +15,9 @@ import { TrackingResponse } from '../../../core/models/tracking.model';
   templateUrl: './delivery-status.component.html',
   styleUrls: ['./delivery-status.component.css']
 })
-export class DeliveryStatusComponent implements OnInit {
+export class DeliveryStatusComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
   searchForm!: FormGroup;
   updateForm!: FormGroup;
 
@@ -47,12 +50,17 @@ export class DeliveryStatusComponent implements OnInit {
       remarks: ['']
     });
 
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['bookingId']) {
         this.searchForm.patchValue({ bookingId: params['bookingId'] });
         this.onSearch();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onSearch(): void {
@@ -66,7 +74,7 @@ export class DeliveryStatusComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.trackingService.getTrackingStatus(bookingId).subscribe({
+    this.trackingService.getTrackingStatus(bookingId).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.isLoading = false;
         if (res.success && res.data) {
@@ -111,7 +119,7 @@ export class DeliveryStatusComponent implements OnInit {
     this.trackingService.updateDeliveryStatus(this.currentPackage.bookingId, {
       newStatus: formVal.newStatus,
       remarks: formVal.remarks
-    }).subscribe({
+    }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (res) => {
         this.isUpdating = false;
         if (res.success && res.data) {

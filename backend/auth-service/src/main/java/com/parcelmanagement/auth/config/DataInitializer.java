@@ -23,9 +23,9 @@ public class DataInitializer {
                 userRepository.save(new User("officer1", passwordEncoder.encode("Password@123"), Role.OFFICER));
                 log.info("Default officer seeded: userId=officer1, password=Password@123");
             }
-            if (!userRepository.existsByUserId("off1")) {
-                userRepository.save(new User("off1", passwordEncoder.encode("Officer@123"), Role.OFFICER));
-                log.info("Default officer seeded: userId=off1, password=Officer@123");
+            if (!userRepository.existsByUserId("offic1")) {
+                userRepository.save(new User("offic1", passwordEncoder.encode("Officer@123"), Role.OFFICER));
+                log.info("Default officer seeded: userId=offic1, password=Officer@123");
             }
 
             // Seed default customers
